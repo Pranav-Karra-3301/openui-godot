@@ -138,7 +138,7 @@ func _draw_wedge(
 	var sweep := a_end - a_start
 	if sweep <= 0.0005 or r_out <= 1.0:
 		return
-	var segs := maxi(3, int(ceilf(sweep / (TAU / 72.0))))
+	var segs := maxi(3, int(ceilf(sweep / (TAU / 96.0))))
 	var step := sweep / float(segs)
 
 	if r_in <= 0.5:

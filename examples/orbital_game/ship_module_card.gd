@@ -126,10 +126,11 @@ func apply_openui_props(props: Dictionary, ctx: Variant) -> void:
 	var glyph := _module_glyph_for_title(title, status_key)
 	var badge_variant := status_variant if status_key != "nominal" else "brand"
 
-	# Outer hardware module card with glowing status left accent rail
-	var card_sb := tokens.make_panel("card", OpenUITheme.RADIUS_2XL, 1)
+	# Outer hardware module card with uniform 1px border and subtle status glow
+	var card_sb := tokens.make_panel("card", OpenUITheme.RADIUS_XL, 1)
+	OpenUITheme.apply_crisp_corners(card_sb, OpenUITheme.RADIUS_XL, 16)
+	card_sb.set_border_width_all(1)
 	card_sb.border_color = tokens.semantic_border(badge_variant)
-	card_sb.border_width_left = 3
 	card_sb.content_margin_left = OpenUITheme.SPACE_L
 	card_sb.content_margin_right = OpenUITheme.SPACE_L
 	card_sb.content_margin_top = OpenUITheme.SPACE_ML
@@ -144,11 +145,10 @@ func apply_openui_props(props: Dictionary, ctx: Variant) -> void:
 	# Glowing module glyph badge
 	if _icon_badge != null:
 		var badge_sb := StyleBoxFlat.new()
-		badge_sb.anti_aliasing = true
+		OpenUITheme.apply_crisp_corners(badge_sb, OpenUITheme.RADIUS_M, 16)
 		badge_sb.bg_color = tokens.semantic_bg(badge_variant)
 		badge_sb.border_color = tokens.semantic_border(badge_variant)
 		badge_sb.set_border_width_all(1)
-		badge_sb.set_corner_radius_all(OpenUITheme.RADIUS_XL)
 		badge_sb.content_margin_left = 0
 		badge_sb.content_margin_right = 0
 		badge_sb.content_margin_top = 0
@@ -195,16 +195,14 @@ func apply_openui_props(props: Dictionary, ctx: Variant) -> void:
 		_efficiency_bar.show_percentage = false
 
 		var track_sb := StyleBoxFlat.new()
-		track_sb.anti_aliasing = true
+		OpenUITheme.apply_crisp_corners(track_sb, OpenUITheme.RADIUS_TRACK, OpenUITheme.RADIUS_TRACK)
 		track_sb.bg_color = tokens.surface_sunk()
 		track_sb.border_color = tokens.border()
 		track_sb.set_border_width_all(1)
-		track_sb.set_corner_radius_all(OpenUITheme.RADIUS_FULL)
 
 		var fill_sb := StyleBoxFlat.new()
-		fill_sb.anti_aliasing = true
+		OpenUITheme.apply_crisp_corners(fill_sb, OpenUITheme.RADIUS_TRACK, OpenUITheme.RADIUS_TRACK)
 		fill_sb.bg_color = bar_color
-		fill_sb.set_corner_radius_all(OpenUITheme.RADIUS_FULL)
 
 		_efficiency_bar.add_theme_stylebox_override("background", track_sb)
 		_efficiency_bar.add_theme_stylebox_override("fill", fill_sb)
@@ -236,7 +234,7 @@ func _style_pill(
 	pill.visible = is_vis
 	if not is_vis:
 		return
-	var sb := tokens.make_tag(variant, OpenUITheme.RADIUS_FULL)
+	var sb := tokens.make_tag(variant, OpenUITheme.RADIUS_PILL)
 	sb.content_margin_left = OpenUITheme.SPACE_S
 	sb.content_margin_right = OpenUITheme.SPACE_S
 	sb.content_margin_top = 2

@@ -18,9 +18,11 @@ func _init() -> void:
 
 	_icon_lbl = Label.new()
 	_icon_lbl.visible = false
+	_icon_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hb.add_child(_icon_lbl)
 
 	_text_lbl = Label.new()
+	_text_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hb.add_child(_text_lbl)
 
 
@@ -41,11 +43,12 @@ func apply_openui_props(props: Dictionary, ctx: Variant) -> void:
 	if variant.is_empty():
 		variant = "neutral"
 
-	var sb := theme.make_tag(variant, OpenUITheme.RADIUS_FULL)
+	var sb := theme.make_tag(variant, OpenUITheme.RADIUS_PILL)
 	var font_sz := OpenUITheme.FONT_XS
 	match size_key:
 		"sm", "small":
 			font_sz = OpenUITheme.FONT_2XS + 1
+			OpenUITheme.apply_crisp_corners(sb, 9, 12)
 			sb.content_margin_left = OpenUITheme.SPACE_S
 			sb.content_margin_right = OpenUITheme.SPACE_S
 			sb.content_margin_top = OpenUITheme.SPACE_3XS

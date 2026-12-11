@@ -110,6 +110,10 @@ const RED_ALERT_PATCH := """hdr = CardHeader("RED ALERT — BATTLE STATIONS", "S
 alert_slot = Callout("error", "RED ALERT — Shields to Maximum", "3-line apply_edit_patch() merged live in place!")
 m_hull = Metric("Hull", ship.hull, "ALERT LOCK", "down")"""
 
+const BRIDGE_NOMINAL_PATCH := """hdr = CardHeader("Bridge Telemetry", "SS OPENUI-04 · Live Orbit")
+alert_slot = TagBlock([Tag("Orbit Nominal", "shield", "sm", "success"), Tag(ship.sector, "globe", "sm", "info"), Tag("Eggs " + ship.easterEggsFound + "/" + ship.easterEggsTotal, "sparkles", "sm", "purple")])
+m_hull = Metric("Hull", ship.hull, ship.hullDelta, "up")"""
+
 # ─── 6. BURN THE CHAT EASTER EGG REWARD CONSOLE ──────────────────────────────
 const CONSOLE_BURN_THE_CHAT := """ship = Query("get_ship_state", {}, {easterEggsFound: 1, easterEggsTotal: 4, credits: 340})
 root = Stack([hdr, kpis, badge_callout, steps_card, back_btns], "column", "m")

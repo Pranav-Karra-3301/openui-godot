@@ -67,6 +67,7 @@ func _refresh_style() -> void:
 	add_theme_stylebox_override("hover", theme.make_input("error" if has_err else "hover", OpenUITheme.RADIUS_M))
 	add_theme_stylebox_override("pressed", theme.make_input("error" if has_err else "focus", OpenUITheme.RADIUS_M))
 	add_theme_stylebox_override("disabled", theme.make_input("disabled", OpenUITheme.RADIUS_M))
+	add_theme_stylebox_override("focus", theme.make_button("secondary", "focus", has_err, OpenUITheme.RADIUS_M))
 	add_theme_color_override("font_color", theme.text_tertiary() if _current_value.is_empty() and _has_placeholder else theme.text_primary())
 	add_theme_color_override("font_hover_color", theme.text_primary())
 	add_theme_color_override("font_pressed_color", theme.text_primary())

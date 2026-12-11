@@ -143,7 +143,7 @@ func apply_openui_props(props: Dictionary, ctx: Variant) -> void:
 		btn.text = ("%s %s" % [glyph, lbl]) if not glyph.is_empty() else lbl
 		btn.disabled = streaming or bool(item["disabled"])
 		var is_active := (_selected_single == val) if _mode == "single" else _selected_multi.has(val)
-		_H.apply_button_style(btn, theme, "primary" if is_active else "secondary", false, "small", OpenUITheme.RADIUS_FULL)
+		_H.apply_button_style(btn, theme, "primary" if is_active else "secondary", false, "small", OpenUITheme.RADIUS_PILL)
 
 	var rules := _H.parse_rules_any(props.get("rules", null))
 	if not _field_name.is_empty() and not rules.is_empty():
@@ -178,7 +178,7 @@ func _on_chip_pressed(idx: int) -> void:
 		var b: Button = _buttons[i]
 		var v := str(_values[i])
 		var active := (_selected_single == v) if _mode == "single" else _selected_multi.has(v)
-		_H.apply_button_style(b, theme, "primary" if active else "secondary", false, "small", OpenUITheme.RADIUS_FULL)
+		_H.apply_button_style(b, theme, "primary" if active else "secondary", false, "small", OpenUITheme.RADIUS_PILL)
 
 	if not _field_name.is_empty() and _last_ctx != null and _last_ctx.has_method("validate_field"):
 		_last_ctx.validate_field(_field_name)

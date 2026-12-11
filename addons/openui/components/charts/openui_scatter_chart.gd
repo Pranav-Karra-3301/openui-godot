@@ -321,11 +321,11 @@ func _draw() -> void:
 		if is_hl:
 			draw_circle(pt_pos, r + 5.0, Color(col.r, col.g, col.b, 0.24), true, -1.0, true)
 			draw_circle(pt_pos, r + 1.0, Color(col.r, col.g, col.b, 0.90), true, -1.0, true)
-			draw_arc(pt_pos, r + 1.0, 0.0, TAU, 32, tokens.text_primary(), 1.75, true)
+			draw_arc(pt_pos, r + 1.0, 0.0, TAU, 40, tokens.text_primary(), 1.75, true)
 		else:
 			var fill_alpha := 0.58 if _has_z else 0.78
 			draw_circle(pt_pos, r, Color(col.r, col.g, col.b, fill_alpha), true, -1.0, true)
-			draw_arc(pt_pos, r, 0.0, TAU, 28, col, 1.4, true)
+			draw_arc(pt_pos, r, 0.0, TAU, 36, col, 1.4, true)
 
 	# Hover tooltip
 	if _is_hovered and _hovered_pt_idx >= 0 and _hovered_pt_idx < _screen_points.size():

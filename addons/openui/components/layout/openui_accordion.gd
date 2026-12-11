@@ -64,10 +64,10 @@ func apply_openui_props(props: Dictionary, ctx: Variant) -> void:
 		var body_box: VBoxContainer = sec["body_box"]
 
 		var sb := theme.make_panel("card", OpenUITheme.RADIUS_L, 1)
-		sb.content_margin_left = 0
-		sb.content_margin_right = 0
-		sb.content_margin_top = 0
-		sb.content_margin_bottom = 0
+		sb.content_margin_left = 1
+		sb.content_margin_right = 1
+		sb.content_margin_top = 1
+		sb.content_margin_bottom = 1
 		pnl.add_theme_stylebox_override("panel", sb)
 
 		_style_header_button(btn, trig, is_open, theme)
@@ -137,13 +137,17 @@ func _style_header_button(btn: Button, trigger_text: String, is_open: bool, them
 	btn.text = "%s  %s" % [chevron, trigger_text]
 	var sb_n := StyleBoxFlat.new()
 	sb_n.bg_color = Color(0.0, 0.0, 0.0, 0.0)
+	sb_n.set_border_width_all(0)
 	sb_n.content_margin_left = OpenUITheme.SPACE_ML
 	sb_n.content_margin_right = OpenUITheme.SPACE_ML
 	sb_n.content_margin_top = OpenUITheme.SPACE_M
 	sb_n.content_margin_bottom = OpenUITheme.SPACE_M
 	var sb_h := sb_n.duplicate() as StyleBoxFlat
 	sb_h.bg_color = Color(1.0, 1.0, 1.0, 0.04) if theme.is_dark() else Color(0.0, 0.0, 0.0, 0.03)
-	sb_h.set_corner_radius_all(OpenUITheme.RADIUS_L)
+	OpenUITheme.apply_crisp_corners(sb_h, OpenUITheme.RADIUS_L - 1, 16)
+	if is_open:
+		sb_h.corner_radius_bottom_left = 0
+		sb_h.corner_radius_bottom_right = 0
 	btn.add_theme_stylebox_override("normal", sb_n)
 	btn.add_theme_stylebox_override("hover", sb_h)
 	btn.add_theme_stylebox_override("pressed", sb_h)

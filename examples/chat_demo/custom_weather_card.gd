@@ -111,8 +111,9 @@ func apply_openui_props(props: Dictionary, ctx: Variant) -> void:
 	var cond_glyph := str(cond_vis["glyph"])
 	var cond_variant := str(cond_vis["variant"])
 
-	# Outer card surface with subtle brand accent top-left feel
-	var card_sb := tokens.make_panel("card", OpenUITheme.RADIUS_2XL, 1)
+	# Outer card surface with crisp uniform corners
+	var card_sb := tokens.make_panel("card", OpenUITheme.RADIUS_XL, 1)
+	OpenUITheme.apply_crisp_corners(card_sb, OpenUITheme.RADIUS_XL, 16)
 	card_sb.border_color = tokens.border_interactive()
 	card_sb.content_margin_left = OpenUITheme.SPACE_L
 	card_sb.content_margin_right = OpenUITheme.SPACE_L
@@ -123,11 +124,10 @@ func apply_openui_props(props: Dictionary, ctx: Variant) -> void:
 	# Condition glyph badge
 	if _icon_badge != null:
 		var badge_sb := StyleBoxFlat.new()
-		badge_sb.anti_aliasing = true
+		OpenUITheme.apply_crisp_corners(badge_sb, OpenUITheme.RADIUS_M, 16)
 		badge_sb.bg_color = tokens.semantic_bg(cond_variant)
 		badge_sb.border_color = tokens.semantic_border(cond_variant)
 		badge_sb.set_border_width_all(1)
-		badge_sb.set_corner_radius_all(OpenUITheme.RADIUS_XL)
 		badge_sb.content_margin_left = 0
 		badge_sb.content_margin_right = 0
 		badge_sb.content_margin_top = 0
@@ -151,7 +151,7 @@ func apply_openui_props(props: Dictionary, ctx: Variant) -> void:
 		_subtitle_label.add_theme_font_size_override("font_size", OpenUITheme.FONT_XS)
 
 	if _scene_pill != null and _scene_pill_label != null:
-		_scene_pill.add_theme_stylebox_override("panel", tokens.make_tag("brand", OpenUITheme.RADIUS_FULL))
+		_scene_pill.add_theme_stylebox_override("panel", tokens.make_tag("brand", OpenUITheme.RADIUS_PILL))
 		_scene_pill_label.text = "Custom .tscn"
 		_scene_pill_label.add_theme_color_override("font_color", tokens.semantic_text("brand"))
 		_scene_pill_label.add_theme_font_override("font", _H.bold_font())
@@ -196,7 +196,7 @@ func _style_metric_pill(
 	pill.visible = is_vis
 	if not is_vis:
 		return
-	pill.add_theme_stylebox_override("panel", tokens.make_tag(variant, OpenUITheme.RADIUS_FULL))
+	pill.add_theme_stylebox_override("panel", tokens.make_tag(variant, OpenUITheme.RADIUS_PILL))
 	lbl.text = text_val
 	lbl.add_theme_color_override("font_color", tokens.semantic_text(variant))
 	lbl.add_theme_font_override("font", _H.bold_font())

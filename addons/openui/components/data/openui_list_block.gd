@@ -26,10 +26,10 @@ func apply_openui_props(props: Dictionary, ctx: Variant) -> void:
 	var is_small := (size_mode == "small")
 
 	var sb := theme.make_panel("card", OpenUITheme.RADIUS_XL, 1)
-	sb.content_margin_left = 0
-	sb.content_margin_right = 0
-	sb.content_margin_top = 0
-	sb.content_margin_bottom = 0
+	sb.content_margin_left = 1
+	sb.content_margin_right = 1
+	sb.content_margin_top = 1
+	sb.content_margin_bottom = 1
 	add_theme_stylebox_override("panel", sb)
 
 	var items: Array = []
@@ -99,8 +99,23 @@ func apply_openui_props(props: Dictionary, ctx: Variant) -> void:
 		row_btn.disabled = streaming
 		var btn_n := StyleBoxEmpty.new()
 		var btn_h := StyleBoxFlat.new()
-		btn_h.bg_color = Color(1.0, 1.0, 1.0, 0.04) if theme.is_dark() else Color(0.0, 0.0, 0.0, 0.03)
 		var btn_p := StyleBoxFlat.new()
+		var is_first := (i == 0)
+		var is_last := (i == items.size() - 1)
+		var hover_r := (OpenUITheme.RADIUS_XL - 1) if (is_first or is_last) else 0
+		OpenUITheme.apply_crisp_corners(btn_h, hover_r, 24)
+		OpenUITheme.apply_crisp_corners(btn_p, hover_r, 24)
+		if not is_first:
+			btn_h.corner_radius_top_left = 0
+			btn_h.corner_radius_top_right = 0
+			btn_p.corner_radius_top_left = 0
+			btn_p.corner_radius_top_right = 0
+		if not is_last:
+			btn_h.corner_radius_bottom_left = 0
+			btn_h.corner_radius_bottom_right = 0
+			btn_p.corner_radius_bottom_left = 0
+			btn_p.corner_radius_bottom_right = 0
+		btn_h.bg_color = Color(1.0, 1.0, 1.0, 0.04) if theme.is_dark() else Color(0.0, 0.0, 0.0, 0.03)
 		btn_p.bg_color = Color(1.0, 1.0, 1.0, 0.08) if theme.is_dark() else Color(0.0, 0.0, 0.0, 0.06)
 		row_btn.add_theme_stylebox_override("normal", btn_n)
 		row_btn.add_theme_stylebox_override("hover", btn_h)
@@ -110,11 +125,10 @@ func apply_openui_props(props: Dictionary, ctx: Variant) -> void:
 
 		# Indicator badge (number or image initials/frame)
 		var badge_sb := StyleBoxFlat.new()
-		badge_sb.anti_aliasing = true
+		OpenUITheme.apply_crisp_corners(badge_sb, OpenUITheme.RADIUS_M if variant == "image" else OpenUITheme.RADIUS_PILL, 16)
 		badge_sb.bg_color = theme.surface_sunk()
 		badge_sb.border_color = theme.border_interactive()
 		badge_sb.set_border_width_all(1)
-		badge_sb.set_corner_radius_all(OpenUITheme.RADIUS_M if variant == "image" else OpenUITheme.RADIUS_FULL)
 		badge_pnl.add_theme_stylebox_override("panel", badge_sb)
 		var b_dim := 26 if is_small else (34 if variant == "image" else 28)
 		badge_pnl.custom_minimum_size = Vector2(b_dim, b_dim)

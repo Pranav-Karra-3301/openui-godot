@@ -13,6 +13,7 @@ var _last_ctx: Variant = null
 
 var _rows: Array = [] # [{root, cb, desc_lbl, item_name}]
 var _state_map: Dictionary = {}
+var _checkbox_icon_cache: Dictionary = {}
 
 
 func _init() -> void:
@@ -111,6 +112,10 @@ func apply_openui_props(props: Dictionary, ctx: Variant) -> void:
 		cb.add_theme_color_override("font_pressed_color", theme.text_primary())
 		cb.add_theme_color_override("font_disabled_color", theme.text_tertiary())
 		cb.add_theme_font_size_override("font_size", OpenUITheme.FONT_SM)
+		cb.add_theme_icon_override("checked", _get_checkbox_icon(theme, true))
+		cb.add_theme_icon_override("unchecked", _get_checkbox_icon(theme, false))
+		cb.add_theme_icon_override("checked_disabled", _get_checkbox_icon(theme, true))
+		cb.add_theme_icon_override("unchecked_disabled", _get_checkbox_icon(theme, false))
 
 		var desc := str(item["description"])
 		desc_lbl.text = desc
@@ -174,3 +179,61 @@ func _on_item_toggled(idx: int, pressed_state: bool) -> void:
 		_set_value.call(_state_map.duplicate())
 	if not _field_name.is_empty() and _last_ctx != null and _last_ctx.has_method("validate_field"):
 		_last_ctx.validate_field(_field_name)
+
+
+func _dist_to_seg(p: Vector2, a: Vector2, b: Vector2) -> float:
+	var ab := b - a
+	var len_sq := ab.length_squared()
+	if len_sq <= 0.000001:
+		return p.distance_to(a)
+	var t := clampf((p - a).dot(ab) / len_sq, 0.0, 1.0)
+	return p.distance_to(a + ab * t)
+
+
+func _get_checkbox_icon(theme: OpenUITheme, checked: bool) -> Texture2D:
+	var key := "%s_%s" % [theme.mode, "1" if checked else "0"]
+	if _checkbox_icon_cache.has(key):
+		return _checkbox_icon_cache[key]
+	var sz := 16
+	var img := Image.create(sz, sz, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var center := Vector2(7.5, 7.5)
+	var half_ext := 6.8
+	var corner_r := 3.2
+	var inner_ext := Vector2(half_ext - corner_r, half_ext - corner_r)
+	var fill_col: Color = theme.accent() if checked else theme.surface_sunk()
+	var border_col: Color = theme.text_secondary()
+	var check_col: Color = theme.accent_text()
+	var p0 := Vector2(3.8, 7.8)
+	var p1 := Vector2(6.3, 10.4)
+	var p2 := Vector2(11.6, 5.0)
+
+	for y in range(sz):
+		for x in range(sz):
+			var pt := Vector2(float(x), float(y))
+			var q := Vector2(absf(pt.x - center.x), absf(pt.y - center.y)) - inner_ext
+			var sdf := Vector2(maxf(q.x, 0.0), maxf(q.y, 0.0)).length() + minf(maxf(q.x, q.y), 0.0) - corner_r
+			if sdf > 0.8:
+				continue
+			var outer_aa := clampf(1.0 - maxf(sdf, 0.0) / 0.8, 0.0, 1.0)
+			var col: Color
+			if checked:
+				var d_check := minf(_dist_to_seg(pt, p0, p1), _dist_to_seg(pt, p1, p2))
+				if d_check <= 0.85:
+					col = check_col
+				elif d_check <= 1.65:
+					col = check_col.lerp(fill_col, (d_check - 0.85) / 0.80)
+				else:
+					col = fill_col
+			else:
+				if sdf <= -1.75:
+					col = fill_col
+				elif sdf <= -1.15:
+					col = fill_col.lerp(border_col, (sdf + 1.75) / 0.60)
+				else:
+					col = border_col
+			img.set_pixel(x, y, Color(col.r, col.g, col.b, col.a * outer_aa))
+
+	var tex := ImageTexture.create_from_image(img)
+	_checkbox_icon_cache[key] = tex
+	return tex

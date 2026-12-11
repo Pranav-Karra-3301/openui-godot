@@ -51,9 +51,9 @@ func apply_openui_props(props: Dictionary, ctx: Variant) -> void:
 		var body_margin: MarginContainer = row["body_margin"]
 
 		var badge_sb := StyleBoxFlat.new()
-		badge_sb.anti_aliasing = true
+		OpenUITheme.apply_crisp_corners(badge_sb, OpenUITheme.RADIUS_PILL, 12)
+		badge_sb.set_border_width_all(0)
 		badge_sb.bg_color = theme.accent()
-		badge_sb.set_corner_radius_all(OpenUITheme.RADIUS_FULL)
 		badge_sb.content_margin_left = 0
 		badge_sb.content_margin_right = 0
 		badge_sb.content_margin_top = 0
@@ -79,6 +79,11 @@ func apply_openui_props(props: Dictionary, ctx: Variant) -> void:
 		details_rt.visible = not details_str.is_empty()
 		details_rt.add_theme_color_override("default_color", theme.text_secondary())
 		details_rt.add_theme_font_size_override("normal_font_size", OpenUITheme.FONT_SM)
+		details_rt.add_theme_font_size_override("bold_font_size", OpenUITheme.FONT_SM)
+		details_rt.add_theme_font_size_override("italics_font_size", OpenUITheme.FONT_SM)
+		details_rt.add_theme_font_size_override("mono_font_size", OpenUITheme.FONT_XS)
+		details_rt.add_theme_font_override("bold_font", _H.bold_font())
+		details_rt.add_theme_font_override("mono_font", _H.mono_font())
 		details_rt.text = _MD.convert_inline(details_str, theme)
 
 

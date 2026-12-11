@@ -391,7 +391,8 @@ func _draw_rounded_rect(
 	var max_r := minf(rect.size.x, rect.size.y) * 0.5
 	var sb := StyleBoxFlat.new()
 	sb.anti_aliasing = true
-	sb.anti_aliasing_size = 1.0
+	sb.anti_aliasing_size = _OpenUITheme.AA_SIZE
+	sb.corner_detail = _OpenUITheme.CORNER_DETAIL
 	sb.bg_color = fill_color
 	sb.corner_radius_top_left = int(floorf(clampf(r_tl, 0.0, max_r)))
 	sb.corner_radius_top_right = int(floorf(clampf(r_tr, 0.0, max_r)))
@@ -538,14 +539,15 @@ func _draw_tooltip(anchor: Vector2, title: String, rows: Array) -> void:
 	ty = clampf(ty, 6.0, maxf(6.0, size.y - box_h - 6.0))
 
 	var box_rect := Rect2(tx, ty, box_w, box_h)
-	_draw_rounded_rect(
-		box_rect,
-		tokens.surface_elevated(),
-		8.0, 8.0, 8.0, 8.0,
-		tokens.border_emphasis(),
-		1,
-		10
-	)
+	var tooltip_sb := StyleBoxFlat.new()
+	_OpenUITheme.apply_crisp_corners(tooltip_sb, _OpenUITheme.RADIUS_M, 12)
+	tooltip_sb.bg_color = tokens.surface_elevated()
+	tooltip_sb.set_border_width_all(1)
+	tooltip_sb.border_color = tokens.border_emphasis()
+	tooltip_sb.shadow_color = Color(0.0, 0.0, 0.0, 0.40 if tokens.is_dark() else 0.14)
+	tooltip_sb.shadow_size = 10
+	tooltip_sb.shadow_offset = Vector2(0.0, 4.0)
+	draw_style_box(tooltip_sb, box_rect)
 
 	var cur_y := ty + pad_y
 	if not title.is_empty():

@@ -6,6 +6,7 @@ extends PanelContainer
 const _H = preload("res://addons/openui/components/content/openui_ui_helpers.gd")
 const _MD = preload("res://addons/openui/components/content/markdown_to_bbcode.gd")
 
+var _accent_bar: Panel = null
 var _icon_lbl: Label = null
 var _title_lbl: Label = null
 var _desc_rt: RichTextLabel = null
@@ -25,11 +26,19 @@ func _init() -> void:
 	row.add_theme_constant_override("separation", OpenUITheme.SPACE_M)
 	add_child(row)
 
+	_accent_bar = Panel.new()
+	_accent_bar.name = "AccentBar"
+	_accent_bar.custom_minimum_size = Vector2(3, 0)
+	_accent_bar.size_flags_vertical = Control.SIZE_FILL
+	_accent_bar.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	row.add_child(_accent_bar)
+
 	_icon_lbl = Label.new()
 	_icon_lbl.name = "BadgeIcon"
 	_icon_lbl.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	_icon_lbl.custom_minimum_size = Vector2(18, 18)
+	_icon_lbl.custom_minimum_size = Vector2(18, 20)
 	_icon_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_icon_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(_icon_lbl)
 
 	var body := VBoxContainer.new()
@@ -126,9 +135,17 @@ func apply_openui_props(props: Dictionary, ctx: Variant) -> void:
 		_dismiss_timer.stop()
 	_was_visible_bound = is_bound and is_vis
 
-	add_theme_stylebox_override("panel", theme.make_callout(variant, OpenUITheme.RADIUS_L))
+	var sb := theme.make_callout(variant, OpenUITheme.RADIUS_L)
+	sb.content_margin_left = OpenUITheme.SPACE_M
+	add_theme_stylebox_override("panel", sb)
 
 	var fg := theme.semantic_text(variant)
+	var bar_sb := StyleBoxFlat.new()
+	OpenUITheme.apply_crisp_corners(bar_sb, 2, 2)
+	bar_sb.set_border_width_all(0)
+	bar_sb.bg_color = fg
+	_accent_bar.add_theme_stylebox_override("panel", bar_sb)
+
 	_icon_lbl.text = _variant_icon(variant)
 	_icon_lbl.add_theme_color_override("font_color", fg)
 	_icon_lbl.add_theme_font_override("font", _H.bold_font())
@@ -145,6 +162,9 @@ func apply_openui_props(props: Dictionary, ctx: Variant) -> void:
 	_desc_rt.visible = not desc.is_empty()
 	_desc_rt.add_theme_color_override("default_color", theme.text_secondary())
 	_desc_rt.add_theme_font_size_override("normal_font_size", OpenUITheme.FONT_SM)
+	_desc_rt.add_theme_font_size_override("bold_font_size", OpenUITheme.FONT_SM)
+	_desc_rt.add_theme_font_size_override("italics_font_size", OpenUITheme.FONT_SM)
+	_desc_rt.add_theme_font_size_override("mono_font_size", OpenUITheme.FONT_XS)
 	_desc_rt.add_theme_font_override("bold_font", _H.bold_font())
 	_desc_rt.add_theme_font_override("mono_font", _H.mono_font())
 	var bb := _MD.convert_inline(desc, theme)

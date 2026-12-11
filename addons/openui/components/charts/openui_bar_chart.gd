@@ -57,6 +57,12 @@ func _on_hover_cleared() -> void:
 	_hovered_category = -1
 
 
+static func _clamped_bar_radius(width: float, height: float) -> float:
+	if width < 2.0 or height < 2.0:
+		return 0.0
+	return minf(4.0, minf(width * 0.35, height * 0.45))
+
+
 func _hit_test_category(pos: Vector2) -> int:
 	if _category_count <= 0 or _plot_rect.size.x <= 1.0 or _plot_rect.size.y <= 1.0:
 		return -1
@@ -302,24 +308,21 @@ func _draw_vertical(
 
 				var y0 := 0.0
 				var y1 := 0.0
-				var r_top := 0.0
-				var r_bot := 0.0
 				if fv > 0.0:
 					y0 = pad_top + plot_h * (1.0 - _safe_norm(pos_acc, scale_min, scale_max))
 					pos_acc = clampf(pos_acc + clampf(fv, -_MAX_SAFE_COORD, _MAX_SAFE_COORD), -_MAX_SAFE_COORD, _MAX_SAFE_COORD)
 					y1 = pad_top + plot_h * (1.0 - _safe_norm(pos_acc, scale_min, scale_max))
-					if si == last_pos_idx:
-						r_top = minf(5.0, bar_w * 0.35)
 				else:
 					y0 = pad_top + plot_h * (1.0 - _safe_norm(neg_acc, scale_min, scale_max))
 					neg_acc = clampf(neg_acc + clampf(fv, -_MAX_SAFE_COORD, _MAX_SAFE_COORD), -_MAX_SAFE_COORD, _MAX_SAFE_COORD)
 					y1 = pad_top + plot_h * (1.0 - _safe_norm(neg_acc, scale_min, scale_max))
-					if si == last_neg_idx:
-						r_bot = minf(5.0, bar_w * 0.35)
 
 				if not is_finite(y0) or not is_finite(y1):
 					continue
 				var rect := Rect2(bar_x, minf(y0, y1), bar_w, absf(y1 - y0))
+				var bar_r := _clamped_bar_radius(rect.size.x, rect.size.y)
+				var r_top := bar_r if (fv > 0.0 and si == last_pos_idx) else 0.0
+				var r_bot := bar_r if (fv < 0.0 and si == last_neg_idx) else 0.0
 				_draw_rounded_rect(rect, col, r_top, r_top, r_bot, r_bot)
 		else:
 			var inner_gap := 3.0 if s_count > 1 else 0.0
@@ -345,7 +348,7 @@ func _draw_vertical(
 				var col := _series_color(si, s)
 				if is_cat_hovered:
 					col = col.lightened(0.08)
-				var r := minf(5.0, bar_w * 0.35)
+				var r := _clamped_bar_radius(bar_w, h)
 				if fv >= 0.0:
 					_draw_rounded_rect(Rect2(bx, top_y, bar_w, h), col, r, r, 0.0, 0.0)
 				else:
@@ -485,24 +488,21 @@ func _draw_horizontal(
 					col = col.lightened(0.08)
 				var x0 := 0.0
 				var x1 := 0.0
-				var r_right := 0.0
-				var r_left := 0.0
 				if fv > 0.0:
 					x0 = pad_left + plot_w * _safe_norm(pos_acc, scale_min, scale_max)
 					pos_acc = clampf(pos_acc + clampf(fv, -_MAX_SAFE_COORD, _MAX_SAFE_COORD), -_MAX_SAFE_COORD, _MAX_SAFE_COORD)
 					x1 = pad_left + plot_w * _safe_norm(pos_acc, scale_min, scale_max)
-					if si == last_pos_idx:
-						r_right = minf(5.0, bar_h * 0.35)
 				else:
 					x0 = pad_left + plot_w * _safe_norm(neg_acc, scale_min, scale_max)
 					neg_acc = clampf(neg_acc + clampf(fv, -_MAX_SAFE_COORD, _MAX_SAFE_COORD), -_MAX_SAFE_COORD, _MAX_SAFE_COORD)
 					x1 = pad_left + plot_w * _safe_norm(neg_acc, scale_min, scale_max)
-					if si == last_neg_idx:
-						r_left = minf(5.0, bar_h * 0.35)
 
 				if not is_finite(x0) or not is_finite(x1):
 					continue
 				var rect := Rect2(minf(x0, x1), bar_y, absf(x1 - x0), bar_h)
+				var bar_r := _clamped_bar_radius(rect.size.x, rect.size.y)
+				var r_right := bar_r if (fv > 0.0 and si == last_pos_idx) else 0.0
+				var r_left := bar_r if (fv < 0.0 and si == last_neg_idx) else 0.0
 				_draw_rounded_rect(rect, col, r_left, r_right, r_right, r_left)
 		else:
 			var inner_gap := 2.0 if s_count > 1 else 0.0
@@ -528,7 +528,7 @@ func _draw_horizontal(
 				var col := _series_color(si, s)
 				if is_cat_hovered:
 					col = col.lightened(0.08)
-				var r := minf(5.0, bar_h * 0.35)
+				var r := _clamped_bar_radius(w, bar_h)
 				if fv >= 0.0:
 					_draw_rounded_rect(Rect2(left_x, by, w, bar_h), col, 0.0, r, r, 0.0)
 				else:

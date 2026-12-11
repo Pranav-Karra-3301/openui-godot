@@ -11,6 +11,7 @@ const PAGE_SIZE := 10
 var _root_vb: VBoxContainer = null
 var _header_panel: PanelContainer = null
 var _header_row: HBoxContainer = null
+var _header_divider: ColorRect = null
 var _body_box: VBoxContainer = null
 var _empty_lbl: Label = null
 var _skeleton_box: VBoxContainer = null
@@ -50,6 +51,11 @@ func _init() -> void:
 	_header_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_header_row.add_theme_constant_override("separation", OpenUITheme.SPACE_S)
 	_header_panel.add_child(_header_row)
+
+	_header_divider = ColorRect.new()
+	_header_divider.custom_minimum_size = Vector2(0, 1)
+	_header_divider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_root_vb.add_child(_header_divider)
 
 	_skeleton_box = VBoxContainer.new()
 	_skeleton_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -141,27 +147,29 @@ func apply_openui_props(props: Dictionary, ctx: Variant) -> void:
 func _render_table() -> void:
 	var theme := _H.get_theme(_last_ctx)
 	var card_sb := theme.make_panel("card", OpenUITheme.RADIUS_XL, 1)
-	card_sb.content_margin_left = 0
-	card_sb.content_margin_right = 0
-	card_sb.content_margin_top = 0
-	card_sb.content_margin_bottom = 0
+	card_sb.content_margin_left = 1
+	card_sb.content_margin_right = 1
+	card_sb.content_margin_top = 1
+	card_sb.content_margin_bottom = 1
 	add_theme_stylebox_override("panel", card_sb)
 
 	var hdr_sb := StyleBoxFlat.new()
+	OpenUITheme.apply_crisp_corners(hdr_sb, OpenUITheme.RADIUS_XL - 1, 24)
+	hdr_sb.corner_radius_bottom_left = 0
+	hdr_sb.corner_radius_bottom_right = 0
 	hdr_sb.bg_color = theme.surface_sunk()
-	hdr_sb.corner_radius_top_left = OpenUITheme.RADIUS_XL
-	hdr_sb.corner_radius_top_right = OpenUITheme.RADIUS_XL
-	hdr_sb.border_width_bottom = 1
-	hdr_sb.border_color = theme.border()
+	hdr_sb.set_border_width_all(0)
 	hdr_sb.content_margin_left = OpenUITheme.SPACE_ML
 	hdr_sb.content_margin_right = OpenUITheme.SPACE_ML
 	hdr_sb.content_margin_top = OpenUITheme.SPACE_S
 	hdr_sb.content_margin_bottom = OpenUITheme.SPACE_S
 	_header_panel.add_theme_stylebox_override("panel", hdr_sb)
+	_header_divider.color = theme.border()
 
 	var is_loading: bool = _last_ctx != null and _last_ctx.has_method("is_query_loading") and bool(_last_ctx.is_query_loading())
 	if is_loading and _row_count == 0:
 		_header_panel.visible = not _col_defs.is_empty()
+		_header_divider.visible = _header_panel.visible
 		_sync_headers(theme)
 		_body_box.visible = false
 		_empty_lbl.visible = false
@@ -172,6 +180,7 @@ func _render_table() -> void:
 
 	_skeleton_box.visible = false
 	_header_panel.visible = not _col_defs.is_empty()
+	_header_divider.visible = _header_panel.visible
 	_sync_headers(theme)
 
 	if _row_count == 0 or _col_defs.is_empty():
@@ -242,6 +251,11 @@ func _render_table() -> void:
 
 		var bg_panel: PanelContainer = rw["bg_panel"]
 		var row_sb := StyleBoxFlat.new()
+		var is_bottom_row := (vi == visible_count - 1 and _row_count <= PAGE_SIZE)
+		OpenUITheme.apply_crisp_corners(row_sb, (OpenUITheme.RADIUS_XL - 1) if is_bottom_row else 0, 24)
+		if is_bottom_row:
+			row_sb.corner_radius_top_left = 0
+			row_sb.corner_radius_top_right = 0
 		row_sb.bg_color = stripe_bg if (vi % 2 == 1) else clear_bg
 		row_sb.content_margin_left = OpenUITheme.SPACE_ML
 		row_sb.content_margin_right = OpenUITheme.SPACE_ML
@@ -288,8 +302,8 @@ func _render_table() -> void:
 		_page_info_lbl.add_theme_font_size_override("font_size", OpenUITheme.FONT_XS)
 		_prev_btn.disabled = (_current_page <= 0)
 		_next_btn.disabled = (_current_page >= max_page)
-		_H.apply_button_style(_prev_btn, theme, "secondary", false, "extra-small", OpenUITheme.RADIUS_S)
-		_H.apply_button_style(_next_btn, theme, "secondary", false, "extra-small", OpenUITheme.RADIUS_S)
+		_H.apply_button_style(_prev_btn, theme, "secondary", false, "extra-small", OpenUITheme.RADIUS_PILL)
+		_H.apply_button_style(_next_btn, theme, "secondary", false, "extra-small", OpenUITheme.RADIUS_PILL)
 
 
 func _sync_headers(theme: OpenUITheme) -> void:
@@ -322,8 +336,8 @@ func _sync_headers(theme: OpenUITheme) -> void:
 
 		var sb_n := StyleBoxEmpty.new()
 		var sb_h := StyleBoxFlat.new()
+		OpenUITheme.apply_crisp_corners(sb_h, OpenUITheme.RADIUS_XS, 12)
 		sb_h.bg_color = Color(1.0, 1.0, 1.0, 0.05) if theme.is_dark() else Color(0.0, 0.0, 0.0, 0.04)
-		sb_h.set_corner_radius_all(OpenUITheme.RADIUS_XS)
 		btn.add_theme_stylebox_override("normal", sb_n)
 		btn.add_theme_stylebox_override("hover", sb_h)
 		btn.add_theme_stylebox_override("pressed", sb_h)
@@ -424,9 +438,9 @@ func _render_skeleton(theme: OpenUITheme) -> void:
 			bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			bar.custom_minimum_size = Vector2(0, 14)
 			var sb := StyleBoxFlat.new()
+			OpenUITheme.apply_crisp_corners(sb, OpenUITheme.RADIUS_S, OpenUITheme.RADIUS_S)
 			var base_c := theme.surface_hover()
 			sb.bg_color = Color(base_c.r, base_c.g, base_c.b, 0.75 - float(r) * 0.08)
-			sb.set_corner_radius_all(OpenUITheme.RADIUS_FULL)
 			bar.add_theme_stylebox_override("panel", sb)
 			row.add_child(bar)
 

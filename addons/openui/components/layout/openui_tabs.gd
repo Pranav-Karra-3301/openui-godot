@@ -1,6 +1,6 @@
 class_name OpenUITabsComponent
 extends VBoxContainer
-## Polished pill/underline Tabs container. Preserves active tab selection across
+## Polished segmented-pill Tabs container. Preserves active tab selection across
 ## streaming updates and auto-selects the first tab when items arrive.
 
 const _H = preload("res://addons/openui/components/content/openui_ui_helpers.gd")
@@ -108,21 +108,24 @@ func _sync_tab_buttons(theme: OpenUITheme) -> void:
 
 func _style_tab_button(btn: Button, is_active: bool, theme: OpenUITheme) -> void:
 	var sb_normal := StyleBoxFlat.new()
-	sb_normal.anti_aliasing = true
-	sb_normal.set_corner_radius_all(OpenUITheme.RADIUS_M)
+	OpenUITheme.apply_crisp_corners(sb_normal, OpenUITheme.RADIUS_M, 12)
 	sb_normal.content_margin_left = OpenUITheme.SPACE_ML
 	sb_normal.content_margin_right = OpenUITheme.SPACE_ML
 	sb_normal.content_margin_top = OpenUITheme.SPACE_S
 	sb_normal.content_margin_bottom = OpenUITheme.SPACE_S
 
 	var sb_hover := sb_normal.duplicate() as StyleBoxFlat
+	var sb_pressed := sb_normal.duplicate() as StyleBoxFlat
 	if is_active:
 		sb_normal.bg_color = theme.surface_elevated() if theme.is_dark() else theme.surface()
-		sb_normal.border_color = theme.accent()
-		sb_normal.border_width_bottom = 2
+		sb_normal.border_color = theme.border_interactive()
+		sb_normal.set_border_width_all(1)
 		sb_hover.bg_color = sb_normal.bg_color
-		sb_hover.border_color = theme.accent()
-		sb_hover.border_width_bottom = 2
+		sb_hover.border_color = sb_normal.border_color
+		sb_hover.set_border_width_all(1)
+		sb_pressed.bg_color = sb_normal.bg_color
+		sb_pressed.border_color = sb_normal.border_color
+		sb_pressed.set_border_width_all(1)
 		btn.add_theme_color_override("font_color", theme.text_primary())
 		btn.add_theme_color_override("font_hover_color", theme.text_primary())
 		btn.add_theme_color_override("font_pressed_color", theme.text_primary())
@@ -130,7 +133,11 @@ func _style_tab_button(btn: Button, is_active: bool, theme: OpenUITheme) -> void
 		btn.add_theme_font_override("font", _H.bold_font())
 	else:
 		sb_normal.bg_color = Color(0.0, 0.0, 0.0, 0.0)
+		sb_normal.set_border_width_all(0)
 		sb_hover.bg_color = Color(1.0, 1.0, 1.0, 0.06) if theme.is_dark() else Color(0.0, 0.0, 0.0, 0.05)
+		sb_hover.set_border_width_all(0)
+		sb_pressed.bg_color = Color(1.0, 1.0, 1.0, 0.10) if theme.is_dark() else Color(0.0, 0.0, 0.0, 0.08)
+		sb_pressed.set_border_width_all(0)
 		btn.add_theme_color_override("font_color", theme.text_secondary())
 		btn.add_theme_color_override("font_hover_color", theme.text_primary())
 		btn.add_theme_color_override("font_pressed_color", theme.text_primary())
@@ -139,7 +146,8 @@ func _style_tab_button(btn: Button, is_active: bool, theme: OpenUITheme) -> void
 
 	btn.add_theme_stylebox_override("normal", sb_normal)
 	btn.add_theme_stylebox_override("hover", sb_hover)
-	btn.add_theme_stylebox_override("pressed", sb_hover)
+	btn.add_theme_stylebox_override("pressed", sb_pressed)
+	btn.add_theme_stylebox_override("disabled", sb_normal)
 	btn.add_theme_stylebox_override("focus", theme.make_button("secondary", "focus", false, OpenUITheme.RADIUS_M))
 	btn.add_theme_font_size_override("font_size", OpenUITheme.FONT_SM)
 

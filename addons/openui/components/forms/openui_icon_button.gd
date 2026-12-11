@@ -44,7 +44,7 @@ func apply_openui_props(props: Dictionary, ctx: Variant) -> void:
 			dim = 36
 
 	custom_minimum_size = Vector2(dim, dim)
-	var radius := OpenUITheme.RADIUS_FULL if shape == "circle" else OpenUITheme.RADIUS_M
+	var radius := mini(dim / 2, OpenUITheme.RADIUS_FULL) if shape == "circle" else OpenUITheme.RADIUS_M
 	_H.apply_button_style(self, theme, _variant, false, size_token, radius)
 	for st in ["normal", "hover", "pressed", "disabled"]:
 		var sb := get_theme_stylebox(st)

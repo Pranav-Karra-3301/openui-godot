@@ -214,7 +214,7 @@ func set_inspector_visible(show_drawer: bool) -> void:
 
 
 func trigger_red_alert_instant() -> void:
-	_trigger_red_alert(true)
+	_set_red_alert(true, true)
 
 
 func trigger_burn_the_chat_instant() -> void:
@@ -821,6 +821,7 @@ func _apply_shell_theme() -> void:
 
 	# Top Console Bar
 	var top_sb := StyleBoxFlat.new()
+	OpenUITheme.apply_crisp_corners(top_sb, OpenUITheme.RADIUS_NONE, 0)
 	top_sb.bg_color = t.surface()
 	top_sb.border_color = t.border()
 	top_sb.border_width_bottom = 1
@@ -834,6 +835,7 @@ func _apply_shell_theme() -> void:
 
 	# Inspector Drawer
 	var insp_sb := StyleBoxFlat.new()
+	OpenUITheme.apply_crisp_corners(insp_sb, OpenUITheme.RADIUS_NONE, 0)
 	insp_sb.bg_color = t.surface_sunk()
 	insp_sb.content_margin_left = 12
 	insp_sb.content_margin_right = 12
@@ -865,6 +867,7 @@ func _apply_shell_theme() -> void:
 
 	# Toast strip
 	var toast_sb := StyleBoxFlat.new()
+	OpenUITheme.apply_crisp_corners(toast_sb, OpenUITheme.RADIUS_NONE, 0)
 	toast_sb.bg_color = t.surface_sunk()
 	toast_sb.border_color = t.border()
 	toast_sb.border_width_top = 1
@@ -876,6 +879,7 @@ func _apply_shell_theme() -> void:
 
 	# Command bar
 	var comp_sb := StyleBoxFlat.new()
+	OpenUITheme.apply_crisp_corners(comp_sb, OpenUITheme.RADIUS_NONE, 0)
 	comp_sb.bg_color = t.surface()
 	comp_sb.border_color = t.border()
 	comp_sb.border_width_top = 1
@@ -908,8 +912,13 @@ func _style_topbar_buttons() -> void:
 		else:
 			btn.remove_theme_font_override("font")
 
-	# Red Alert button (destructive highlight when armed)
+	# Red Alert button (destructive highlight when armed; click again to stand down)
 	_red_alert_btn.text = "⚡ Alert!" if _red_alert else "⚡ Alert"
+	_red_alert_btn.tooltip_text = (
+		"Stand down Red Alert — restores nominal Bridge telemetry in place"
+		if _red_alert
+		else "Red Alert — merges a 3-line OpenUI edit patch live in place"
+	)
 	_H.apply_button_style(_red_alert_btn, t, "primary" if _red_alert else "secondary", true, "extra-small", OpenUITheme.RADIUS_M)
 	_red_alert_btn.add_theme_font_size_override("font_size", 11)
 
@@ -925,6 +934,7 @@ func _style_topbar_buttons() -> void:
 		_transport_btn.add_theme_stylebox_override("normal", sb)
 		_transport_btn.add_theme_stylebox_override("hover", sb)
 		_transport_btn.add_theme_stylebox_override("pressed", sb)
+		_transport_btn.add_theme_stylebox_override("focus", t.make_button("secondary", "focus", false, OpenUITheme.RADIUS_M))
 		_transport_btn.add_theme_color_override("font_color", t.semantic_text("success"))
 		_transport_btn.add_theme_color_override("font_hover_color", t.semantic_text("success"))
 		_transport_btn.add_theme_font_override("font", _H.bold_font())
@@ -1004,25 +1014,38 @@ func _start_mock_stream(code: String, label: String) -> void:
 
 
 func _trigger_red_alert(instant: bool = false) -> void:
+	_set_red_alert(not _red_alert, instant)
+
+
+func _set_red_alert(enabled: bool, instant: bool = false) -> void:
 	if _sse_client != null and _sse_client.is_active():
 		_sse_client.cancel()
 		_openui_view.finish_stream()
 		_is_streaming_ui = false
 		_send_btn.text = "Send ➤"
 
-	# Ensure Bridge is mounted before merging the 3-line Red Alert edit patch
-	if _active_console_id != "bridge":
-		_load_console("bridge", true)
+	if enabled:
+		# Ensure Bridge is mounted before merging the 3-line Red Alert edit patch
+		if _active_console_id != "bridge":
+			_load_console("bridge", true)
 
-	_red_alert = true
-	_shields = true
-	_vp_call("set_red_alert", [true])
-	_vp_call("set_systems", [_shields, _auto_laser, _cloak, _disco])
+		_red_alert = true
+		_shields = true
+		_vp_call("set_red_alert", [true])
+		_vp_call("set_systems", [_shields, _auto_laser, _cloak, _disco])
 
-	# Merge 3-line patch IN PLACE — $thrust and $systems survive untouched!
-	_openui_view.apply_edit_patch(_Consoles.RED_ALERT_PATCH)
-	_style_topbar_buttons()
-	_set_toast("PATCH", "danger", "RED ALERT! 3-line apply_edit_patch() merged in place ($thrust preserved)")
+		# Merge 3-line patch IN PLACE — $thrust and $systems survive untouched!
+		_openui_view.apply_edit_patch(_Consoles.RED_ALERT_PATCH)
+		_style_topbar_buttons()
+		_set_toast("PATCH", "danger", "RED ALERT! 3-line apply_edit_patch() merged in place ($thrust preserved)")
+	else:
+		_red_alert = false
+		_vp_call("set_red_alert", [false])
+		if _active_console_id == "bridge":
+			_openui_view.apply_edit_patch(_Consoles.BRIDGE_NOMINAL_PATCH)
+		_style_topbar_buttons()
+		_set_toast("NOMINAL", "success", "Red Alert cleared — nominal Bridge telemetry restored ($thrust preserved)")
+
 	_update_status_pill()
 	_inspector_dirty = true
 	if instant and _inspector_visible:
@@ -1502,7 +1525,7 @@ func _update_toast_ui() -> void:
 	if _toast_badge == null or _toast_badge_lbl == null or _toast_text_lbl == null:
 		return
 	var t: OpenUITheme = _shell_theme
-	_toast_badge.add_theme_stylebox_override("panel", t.make_tag(_toast_variant, OpenUITheme.RADIUS_FULL))
+	_toast_badge.add_theme_stylebox_override("panel", t.make_tag(_toast_variant, OpenUITheme.RADIUS_PILL))
 	_toast_badge_lbl.text = _toast_kind
 	_toast_badge_lbl.add_theme_color_override("font_color", t.semantic_text(_toast_variant))
 	_toast_badge_lbl.add_theme_font_override("font", _H.bold_font())
@@ -1531,7 +1554,7 @@ func _update_status_pill() -> void:
 			txt = "⚠ %d err" % errs.size()
 			variant = "danger"
 
-	_status_pill.add_theme_stylebox_override("panel", t.make_tag(variant, OpenUITheme.RADIUS_FULL))
+	_status_pill.add_theme_stylebox_override("panel", t.make_tag(variant, OpenUITheme.RADIUS_PILL))
 	_status_pill_lbl.text = txt
 	_status_pill_lbl.add_theme_color_override("font_color", t.semantic_text(variant))
 	_status_pill_lbl.add_theme_font_override("font", _H.bold_font())

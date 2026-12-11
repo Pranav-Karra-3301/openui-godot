@@ -34,7 +34,19 @@ const RADIUS_2XL := 14
 const RADIUS_3XL := 16
 const RADIUS_4XL := 20
 const RADIUS_5XL := 24
-const RADIUS_FULL := 9999
+const RADIUS_TRACK := 4
+const RADIUS_PILL := 12
+const RADIUS_FULL := 16  # Safe pill cap for Godot 4 StyleBoxFlat (avoids 9999px miter distortion)
+const CORNER_DETAIL := 16
+const AA_SIZE := 0.55
+
+## Configures crisp, artifact-free rounded corners on any StyleBoxFlat.
+static func apply_crisp_corners(sb: StyleBoxFlat, radius: int, max_radius: int = 24) -> void:
+	var r := clampi(radius, 0, max_radius)
+	sb.anti_aliasing = true
+	sb.anti_aliasing_size = AA_SIZE
+	sb.corner_detail = CORNER_DETAIL
+	sb.set_corner_radius_all(r)
 
 # ------------------------------------------------------------------------------
 # Typography Sizes (px)
@@ -412,9 +424,7 @@ func space(token: String) -> int:
 # ------------------------------------------------------------------------------
 func make_panel(variant: String = "card", radius: int = RADIUS_XL, border_width: int = 1) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
-	sb.anti_aliasing = true
-	sb.anti_aliasing_size = 1.0
-	sb.set_corner_radius_all(maxi(0, radius))
+	apply_crisp_corners(sb, radius, 24)
 	sb.set_border_width_all(maxi(0, border_width))
 	sb.content_margin_left = SPACE_ML
 	sb.content_margin_right = SPACE_ML
@@ -477,9 +487,7 @@ func make_button(
 	radius: int = RADIUS_M
 ) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
-	sb.anti_aliasing = true
-	sb.anti_aliasing_size = 1.0
-	sb.set_corner_radius_all(maxi(0, radius))
+	apply_crisp_corners(sb, radius, 16)
 	sb.content_margin_left = SPACE_ML
 	sb.content_margin_right = SPACE_ML
 	sb.content_margin_top = SPACE_S
@@ -571,9 +579,7 @@ func make_button(
 
 func make_input(state: String = "normal", radius: int = RADIUS_M) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
-	sb.anti_aliasing = true
-	sb.anti_aliasing_size = 1.0
-	sb.set_corner_radius_all(maxi(0, radius))
+	apply_crisp_corners(sb, radius, 16)
 	sb.content_margin_left = SPACE_M
 	sb.content_margin_right = SPACE_M
 	sb.content_margin_top = SPACE_S
@@ -603,11 +609,9 @@ func make_input(state: String = "normal", radius: int = RADIUS_M) -> StyleBoxFla
 	return sb
 
 
-func make_tag(variant: String = "neutral", radius: int = RADIUS_FULL) -> StyleBoxFlat:
+func make_tag(variant: String = "neutral", radius: int = RADIUS_PILL) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
-	sb.anti_aliasing = true
-	sb.anti_aliasing_size = 1.0
-	sb.set_corner_radius_all(maxi(0, radius))
+	apply_crisp_corners(sb, radius, RADIUS_PILL)
 	sb.set_border_width_all(1)
 	sb.bg_color = semantic_bg(variant)
 	sb.border_color = semantic_border(variant)
@@ -620,15 +624,12 @@ func make_tag(variant: String = "neutral", radius: int = RADIUS_FULL) -> StyleBo
 
 func make_callout(variant: String = "info", radius: int = RADIUS_L) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
-	sb.anti_aliasing = true
-	sb.anti_aliasing_size = 1.0
-	sb.set_corner_radius_all(maxi(0, radius))
+	apply_crisp_corners(sb, radius, 16)
 	sb.bg_color = semantic_bg(variant)
 	sb.border_color = semantic_border(variant)
-	sb.border_width_left = 3
-	sb.border_width_top = 1
-	sb.border_width_right = 1
-	sb.border_width_bottom = 1
+	# Uniform 1px border avoids Godot StyleBoxFlat asymmetric corner tapering artifacts;
+	# left accent stripes are drawn cleanly by inner accent bars where needed.
+	sb.set_border_width_all(1)
 	sb.content_margin_left = SPACE_ML
 	sb.content_margin_right = SPACE_ML
 	sb.content_margin_top = SPACE_M
@@ -720,8 +721,8 @@ func build_godot_theme() -> Theme:
 	popup_panel.content_margin_top = SPACE_XS
 	popup_panel.content_margin_bottom = SPACE_XS
 	var popup_hover := StyleBoxFlat.new()
+	apply_crisp_corners(popup_hover, RADIUS_S, 12)
 	popup_hover.bg_color = surface_hover()
-	popup_hover.set_corner_radius_all(RADIUS_S)
 	popup_hover.content_margin_left = SPACE_S
 	popup_hover.content_margin_right = SPACE_S
 	popup_hover.content_margin_top = SPACE_XS
@@ -735,14 +736,13 @@ func build_godot_theme() -> Theme:
 	t.set_color("font_separator_color", "PopupMenu", text_secondary())
 	t.set_font_size("font_size", "PopupMenu", FONT_SM)
 
-	# TabContainer & TabBar
+	# TabContainer & TabBar (uniform rounded pill tabs — zero asymmetric border curl)
 	var tab_panel := make_panel("card", RADIUS_L, 1)
 	var tab_selected := StyleBoxFlat.new()
+	apply_crisp_corners(tab_selected, RADIUS_M, 12)
 	tab_selected.bg_color = surface_elevated() if is_dark() else surface()
-	tab_selected.border_color = accent()
-	tab_selected.border_width_bottom = 2
-	tab_selected.corner_radius_top_left = RADIUS_S
-	tab_selected.corner_radius_top_right = RADIUS_S
+	tab_selected.border_color = border_interactive()
+	tab_selected.set_border_width_all(1)
 	tab_selected.content_margin_left = SPACE_ML
 	tab_selected.content_margin_right = SPACE_ML
 	tab_selected.content_margin_top = SPACE_S
@@ -756,9 +756,8 @@ func build_godot_theme() -> Theme:
 	tab_unselected.content_margin_bottom = SPACE_S
 
 	var tab_hovered := StyleBoxFlat.new()
+	apply_crisp_corners(tab_hovered, RADIUS_M, 12)
 	tab_hovered.bg_color = Color(1.0, 1.0, 1.0, 0.05) if is_dark() else Color(0.0, 0.0, 0.0, 0.04)
-	tab_hovered.corner_radius_top_left = RADIUS_S
-	tab_hovered.corner_radius_top_right = RADIUS_S
 	tab_hovered.content_margin_left = SPACE_ML
 	tab_hovered.content_margin_right = SPACE_ML
 	tab_hovered.content_margin_top = SPACE_S
@@ -779,20 +778,20 @@ func build_godot_theme() -> Theme:
 
 	# HSlider & VSlider
 	var slider_track := StyleBoxFlat.new()
+	apply_crisp_corners(slider_track, RADIUS_TRACK, RADIUS_TRACK)
 	slider_track.bg_color = border_interactive()
-	slider_track.set_corner_radius_all(RADIUS_FULL)
 	slider_track.content_margin_top = 3
 	slider_track.content_margin_bottom = 3
 	slider_track.content_margin_left = 3
 	slider_track.content_margin_right = 3
 
 	var slider_fill := StyleBoxFlat.new()
+	apply_crisp_corners(slider_fill, RADIUS_TRACK, RADIUS_TRACK)
 	slider_fill.bg_color = accent()
-	slider_fill.set_corner_radius_all(RADIUS_FULL)
 
 	var slider_fill_hl := StyleBoxFlat.new()
+	apply_crisp_corners(slider_fill_hl, RADIUS_TRACK, RADIUS_TRACK)
 	slider_fill_hl.bg_color = accent_hover()
-	slider_fill_hl.set_corner_radius_all(RADIUS_FULL)
 
 	for slider_type in ["HSlider", "VSlider"]:
 		t.set_stylebox("slider", slider_type, slider_track)
@@ -802,8 +801,8 @@ func build_godot_theme() -> Theme:
 	# CheckBox & CheckButton
 	var check_empty := StyleBoxEmpty.new()
 	var check_hover := StyleBoxFlat.new()
+	apply_crisp_corners(check_hover, RADIUS_S, 10)
 	check_hover.bg_color = Color(1.0, 1.0, 1.0, 0.04) if is_dark() else Color(0.0, 0.0, 0.0, 0.04)
-	check_hover.set_corner_radius_all(RADIUS_S)
 	check_hover.content_margin_left = SPACE_XS
 	check_hover.content_margin_right = SPACE_XS
 	check_hover.content_margin_top = SPACE_2XS
@@ -824,13 +823,13 @@ func build_godot_theme() -> Theme:
 
 	# ProgressBar
 	var pb_bg := StyleBoxFlat.new()
+	apply_crisp_corners(pb_bg, RADIUS_TRACK, RADIUS_TRACK)
 	pb_bg.bg_color = surface_sunk()
-	pb_bg.set_corner_radius_all(RADIUS_FULL)
 	pb_bg.set_border_width_all(1)
 	pb_bg.border_color = border()
 	var pb_fill := StyleBoxFlat.new()
+	apply_crisp_corners(pb_fill, RADIUS_TRACK, RADIUS_TRACK)
 	pb_fill.bg_color = accent()
-	pb_fill.set_corner_radius_all(RADIUS_FULL)
 	t.set_stylebox("background", "ProgressBar", pb_bg)
 	t.set_stylebox("fill", "ProgressBar", pb_fill)
 	t.set_color("font_color", "ProgressBar", text_primary())
@@ -844,16 +843,16 @@ func build_godot_theme() -> Theme:
 	sb_track.content_margin_bottom = 3
 
 	var sb_grabber := StyleBoxFlat.new()
+	apply_crisp_corners(sb_grabber, RADIUS_TRACK, RADIUS_TRACK)
 	sb_grabber.bg_color = Color(1.0, 1.0, 1.0, 0.16) if is_dark() else Color(0.0, 0.0, 0.0, 0.18)
-	sb_grabber.set_corner_radius_all(RADIUS_FULL)
 
 	var sb_grabber_hl := StyleBoxFlat.new()
+	apply_crisp_corners(sb_grabber_hl, RADIUS_TRACK, RADIUS_TRACK)
 	sb_grabber_hl.bg_color = Color(1.0, 1.0, 1.0, 0.28) if is_dark() else Color(0.0, 0.0, 0.0, 0.30)
-	sb_grabber_hl.set_corner_radius_all(RADIUS_FULL)
 
 	var sb_grabber_pressed := StyleBoxFlat.new()
+	apply_crisp_corners(sb_grabber_pressed, RADIUS_TRACK, RADIUS_TRACK)
 	sb_grabber_pressed.bg_color = Color(1.0, 1.0, 1.0, 0.42) if is_dark() else Color(0.0, 0.0, 0.0, 0.42)
-	sb_grabber_pressed.set_corner_radius_all(RADIUS_FULL)
 
 	for scroll_type in ["VScrollBar", "HScrollBar"]:
 		t.set_stylebox("scroll", scroll_type, sb_track)

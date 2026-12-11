@@ -473,60 +473,52 @@ func step_demo_time(seconds: float) -> void:
 
 func _init_styleboxes() -> void:
 	_sb_pill = StyleBoxFlat.new()
-	_sb_pill.anti_aliasing = true
+	OpenUITheme.apply_crisp_corners(_sb_pill, OpenUITheme.RADIUS_PILL, OpenUITheme.RADIUS_PILL)
 	_sb_pill.bg_color = Color(0.04, 0.06, 0.12, 0.80)
 	_sb_pill.border_color = Color(0.55, 0.78, 1.0, 0.22)
 	_sb_pill.set_border_width_all(1)
-	_sb_pill.set_corner_radius_all(999)
 
 	_sb_egg_pill = StyleBoxFlat.new()
-	_sb_egg_pill.anti_aliasing = true
+	OpenUITheme.apply_crisp_corners(_sb_egg_pill, OpenUITheme.RADIUS_PILL, OpenUITheme.RADIUS_PILL)
 	_sb_egg_pill.bg_color = Color(1.0, 1.0, 1.0, 0.07)
 	_sb_egg_pill.border_color = Color(1.0, 1.0, 1.0, 0.14)
 	_sb_egg_pill.set_border_width_all(1)
-	_sb_egg_pill.set_corner_radius_all(999)
 
 	_sb_egg_pill_gold = StyleBoxFlat.new()
-	_sb_egg_pill_gold.anti_aliasing = true
+	OpenUITheme.apply_crisp_corners(_sb_egg_pill_gold, OpenUITheme.RADIUS_PILL, OpenUITheme.RADIUS_PILL)
 	_sb_egg_pill_gold.bg_color = Color(0.98, 0.78, 0.16, 0.18)
 	_sb_egg_pill_gold.border_color = Color(1.0, 0.84, 0.28, 0.55)
 	_sb_egg_pill_gold.set_border_width_all(1)
-	_sb_egg_pill_gold.set_corner_radius_all(999)
 
 	_sb_burn_btn = StyleBoxFlat.new()
-	_sb_burn_btn.anti_aliasing = true
+	OpenUITheme.apply_crisp_corners(_sb_burn_btn, OpenUITheme.RADIUS_L, 12)
 	_sb_burn_btn.bg_color = Color(0.07, 0.09, 0.16, 0.84)
 	_sb_burn_btn.border_color = Color(1.0, 0.52, 0.18, 0.34)
 	_sb_burn_btn.set_border_width_all(1)
-	_sb_burn_btn.set_corner_radius_all(10)
 
 	_sb_burn_btn_hover = StyleBoxFlat.new()
-	_sb_burn_btn_hover.anti_aliasing = true
+	OpenUITheme.apply_crisp_corners(_sb_burn_btn_hover, OpenUITheme.RADIUS_L, 12)
 	_sb_burn_btn_hover.bg_color = Color(0.24, 0.11, 0.06, 0.92)
 	_sb_burn_btn_hover.border_color = Color(1.0, 0.65, 0.22, 0.88)
 	_sb_burn_btn_hover.set_border_width_all(1)
-	_sb_burn_btn_hover.set_corner_radius_all(10)
 
 	_sb_drone_tag = StyleBoxFlat.new()
-	_sb_drone_tag.anti_aliasing = true
+	OpenUITheme.apply_crisp_corners(_sb_drone_tag, OpenUITheme.RADIUS_S, 8)
 	_sb_drone_tag.bg_color = Color(0.04, 0.06, 0.12, 0.82)
 	_sb_drone_tag.border_color = Color(0.50, 0.76, 1.0, 0.40)
 	_sb_drone_tag.set_border_width_all(1)
-	_sb_drone_tag.set_corner_radius_all(5)
 
 	_sb_chat_bubble = StyleBoxFlat.new()
-	_sb_chat_bubble.anti_aliasing = true
+	OpenUITheme.apply_crisp_corners(_sb_chat_bubble, OpenUITheme.RADIUS_PILL, OpenUITheme.RADIUS_PILL)
 	_sb_chat_bubble.bg_color = Color(0.22, 0.24, 0.29, 0.95)
 	_sb_chat_bubble.border_color = Color(0.45, 0.49, 0.58, 0.72)
 	_sb_chat_bubble.set_border_width_all(1)
-	_sb_chat_bubble.set_corner_radius_all(14)
 
 	_sb_chat_char = StyleBoxFlat.new()
-	_sb_chat_char.anti_aliasing = true
+	OpenUITheme.apply_crisp_corners(_sb_chat_char, OpenUITheme.RADIUS_PILL, OpenUITheme.RADIUS_PILL)
 	_sb_chat_char.bg_color = Color(0.08, 0.05, 0.04, 0.94)
 	_sb_chat_char.border_color = Color(1.0, 0.38, 0.06, 0.70)
 	_sb_chat_char.set_border_width_all(1)
-	_sb_chat_char.set_corner_radius_all(12)
 
 
 func _init_stars() -> void:

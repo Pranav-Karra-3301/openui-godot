@@ -23,10 +23,10 @@ func apply_openui_props(props: Dictionary, ctx: Variant) -> void:
 	var is_small := (size_mode == "small")
 
 	var sb := theme.make_panel("card", OpenUITheme.RADIUS_L, 1)
-	sb.content_margin_left = 0
-	sb.content_margin_right = 0
-	sb.content_margin_top = 0
-	sb.content_margin_bottom = 0
+	sb.content_margin_left = 1
+	sb.content_margin_right = 1
+	sb.content_margin_top = 1
+	sb.content_margin_bottom = 1
 	add_theme_stylebox_override("panel", sb)
 
 	var entries: Array = [] # [{left, right, rightVariant, kind}]
@@ -90,11 +90,15 @@ func apply_openui_props(props: Dictionary, ctx: Variant) -> void:
 		var rsb := StyleBoxFlat.new()
 		rsb.bg_color = theme.surface_sunk() if (kind == "header" or kind == "footer") else Color(0.0, 0.0, 0.0, 0.0)
 		if kind == "header" and i == 0:
-			rsb.corner_radius_top_left = OpenUITheme.RADIUS_L
-			rsb.corner_radius_top_right = OpenUITheme.RADIUS_L
+			OpenUITheme.apply_crisp_corners(rsb, OpenUITheme.RADIUS_L - 1, 24)
+			rsb.corner_radius_bottom_left = 0
+			rsb.corner_radius_bottom_right = 0
 		elif kind == "footer" and i == entries.size() - 1:
-			rsb.corner_radius_bottom_left = OpenUITheme.RADIUS_L
-			rsb.corner_radius_bottom_right = OpenUITheme.RADIUS_L
+			OpenUITheme.apply_crisp_corners(rsb, OpenUITheme.RADIUS_L - 1, 24)
+			rsb.corner_radius_top_left = 0
+			rsb.corner_radius_top_right = 0
+		else:
+			OpenUITheme.apply_crisp_corners(rsb, 0)
 		rsb.content_margin_left = pad_h
 		rsb.content_margin_right = pad_h
 		rsb.content_margin_top = pad_v

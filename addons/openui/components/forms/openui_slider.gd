@@ -161,7 +161,7 @@ func apply_openui_props(props: Dictionary, ctx: Variant) -> void:
 	_label_lbl.add_theme_color_override("font_color", theme.text_secondary())
 	_label_lbl.add_theme_font_size_override("font_size", OpenUITheme.FONT_XS)
 
-	var pill_sb := theme.make_tag("brand", OpenUITheme.RADIUS_FULL)
+	var pill_sb := theme.make_tag("brand", OpenUITheme.RADIUS_PILL)
 	_value_pill.add_theme_stylebox_override("panel", pill_sb)
 	_value_lbl.text = _H.format_scalar(_normalize_out_number(_current_num))
 	_value_lbl.add_theme_color_override("font_color", theme.semantic_text("brand"))

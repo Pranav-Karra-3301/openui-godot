@@ -99,8 +99,9 @@ func apply_openui_props(props: Dictionary, ctx: Variant) -> void:
 
 	# Backdrop style
 	var backdrop_sb := StyleBoxFlat.new()
+	OpenUITheme.apply_crisp_corners(backdrop_sb, OpenUITheme.RADIUS_XL, 16)
+	backdrop_sb.set_border_width_all(0)
 	backdrop_sb.bg_color = theme.overlay()
-	backdrop_sb.set_corner_radius_all(OpenUITheme.RADIUS_XL)
 	backdrop_sb.content_margin_left = OpenUITheme.SPACE_XL
 	backdrop_sb.content_margin_right = OpenUITheme.SPACE_XL
 	backdrop_sb.content_margin_top = OpenUITheme.SPACE_XL

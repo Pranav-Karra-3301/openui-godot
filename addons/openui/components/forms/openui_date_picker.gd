@@ -120,9 +120,9 @@ func _refresh_styles() -> void:
 	_H.apply_input_style(_start_edit, theme, has_err, OpenUITheme.RADIUS_M)
 	_H.apply_input_style(_end_edit, theme, has_err, OpenUITheme.RADIUS_M)
 	_range_sep.add_theme_color_override("font_color", theme.text_secondary())
-	_H.apply_button_style(_today_btn, theme, "secondary", false, "extra-small", OpenUITheme.RADIUS_FULL)
-	_H.apply_button_style(_week_btn, theme, "secondary", false, "extra-small", OpenUITheme.RADIUS_FULL)
-	_H.apply_button_style(_clear_btn, theme, "tertiary", false, "extra-small", OpenUITheme.RADIUS_FULL)
+	_H.apply_button_style(_today_btn, theme, "secondary", false, "extra-small", OpenUITheme.RADIUS_PILL)
+	_H.apply_button_style(_week_btn, theme, "secondary", false, "extra-small", OpenUITheme.RADIUS_PILL)
+	_H.apply_button_style(_clear_btn, theme, "tertiary", false, "extra-small", OpenUITheme.RADIUS_PILL)
 
 
 static func _iso_date_offset(days_offset: int) -> String:

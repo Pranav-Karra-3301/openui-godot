@@ -840,6 +840,7 @@ func _apply_shell_theme() -> void:
 
 	# Sidebar panel (sunk surface with crisp right hairline border)
 	var sb_side := StyleBoxFlat.new()
+	OpenUITheme.apply_crisp_corners(sb_side, OpenUITheme.RADIUS_NONE, 0)
 	sb_side.bg_color = t.surface_sunk()
 	sb_side.border_color = t.border()
 	sb_side.border_width_right = 1
@@ -851,9 +852,8 @@ func _apply_shell_theme() -> void:
 
 	# Brand icon badge
 	var badge_sb := StyleBoxFlat.new()
-	badge_sb.anti_aliasing = true
+	OpenUITheme.apply_crisp_corners(badge_sb, OpenUITheme.RADIUS_M, 16)
 	badge_sb.bg_color = t.accent()
-	badge_sb.set_corner_radius_all(OpenUITheme.RADIUS_M)
 	_brand_badge.add_theme_stylebox_override("panel", badge_sb)
 
 	_brand_glyph.add_theme_color_override("font_color", t.accent_text())
@@ -897,6 +897,7 @@ func _apply_shell_theme() -> void:
 
 	# Top Status Bar
 	var top_sb := StyleBoxFlat.new()
+	OpenUITheme.apply_crisp_corners(top_sb, OpenUITheme.RADIUS_NONE, 0)
 	top_sb.bg_color = t.surface()
 	top_sb.border_color = t.border()
 	top_sb.border_width_bottom = 1
@@ -910,7 +911,7 @@ func _apply_shell_theme() -> void:
 	_stage_title_lbl.add_theme_font_override("font", _H.bold_font())
 	_stage_title_lbl.add_theme_font_size_override("font_size", OpenUITheme.FONT_MD)
 
-	_transport_pill.add_theme_stylebox_override("panel", t.make_tag("neutral", OpenUITheme.RADIUS_FULL))
+	_transport_pill.add_theme_stylebox_override("panel", t.make_tag("neutral", OpenUITheme.RADIUS_PILL))
 	_transport_pill_lbl.add_theme_color_override("font_color", t.text_secondary())
 	_transport_pill_lbl.add_theme_font_size_override("font_size", OpenUITheme.FONT_2XS + 1)
 
@@ -918,6 +919,7 @@ func _apply_shell_theme() -> void:
 
 	# Action Toast Strip
 	var strip_sb := StyleBoxFlat.new()
+	OpenUITheme.apply_crisp_corners(strip_sb, OpenUITheme.RADIUS_NONE, 0)
 	strip_sb.bg_color = t.surface_sunk()
 	strip_sb.border_color = t.border()
 	strip_sb.border_width_top = 1
@@ -932,6 +934,7 @@ func _apply_shell_theme() -> void:
 
 	# Composer Bar
 	var comp_sb := StyleBoxFlat.new()
+	OpenUITheme.apply_crisp_corners(comp_sb, OpenUITheme.RADIUS_NONE, 0)
 	comp_sb.bg_color = t.surface()
 	comp_sb.border_color = t.border()
 	comp_sb.border_width_top = 1
@@ -946,6 +949,7 @@ func _apply_shell_theme() -> void:
 
 	# Inspector Drawer
 	var insp_sb := StyleBoxFlat.new()
+	OpenUITheme.apply_crisp_corners(insp_sb, OpenUITheme.RADIUS_NONE, 0)
 	insp_sb.bg_color = t.surface_sunk()
 	insp_sb.border_color = t.border()
 	insp_sb.border_width_left = 1
@@ -1004,12 +1008,10 @@ func _style_sidebar_controls() -> void:
 		var is_active: bool = (str(sid) == _active_scenario_id)
 		if is_active:
 			var sb_act := StyleBoxFlat.new()
-			sb_act.anti_aliasing = true
+			OpenUITheme.apply_crisp_corners(sb_act, OpenUITheme.RADIUS_M, 16)
 			sb_act.bg_color = t.semantic_bg("brand")
 			sb_act.border_color = t.semantic_border("brand")
 			sb_act.set_border_width_all(1)
-			sb_act.border_width_left = 3
-			sb_act.set_corner_radius_all(OpenUITheme.RADIUS_M)
 			sb_act.content_margin_left = 10
 			sb_act.content_margin_right = 10
 			sb_act.content_margin_top = 6
@@ -1412,7 +1414,7 @@ func _update_status_badge() -> void:
 			badge_text = "⚠ %d error%s" % [errs.size(), "" if errs.size() == 1 else "s"]
 			variant = "danger"
 
-	_status_pill.add_theme_stylebox_override("panel", t.make_tag(variant, OpenUITheme.RADIUS_FULL))
+	_status_pill.add_theme_stylebox_override("panel", t.make_tag(variant, OpenUITheme.RADIUS_PILL))
 	_status_pill_lbl.text = badge_text
 	_status_pill_lbl.add_theme_color_override("font_color", t.semantic_text(variant))
 	_status_pill_lbl.add_theme_font_override("font", _H.bold_font())
@@ -1430,7 +1432,7 @@ func _update_action_strip() -> void:
 	if _action_badge == null or _action_badge_lbl == null or _action_text_lbl == null:
 		return
 	var t: OpenUITheme = _shell_theme
-	_action_badge.add_theme_stylebox_override("panel", t.make_tag(_last_action_variant, OpenUITheme.RADIUS_FULL))
+	_action_badge.add_theme_stylebox_override("panel", t.make_tag(_last_action_variant, OpenUITheme.RADIUS_PILL))
 	_action_badge_lbl.text = _last_action_kind
 	_action_badge_lbl.add_theme_color_override("font_color", t.semantic_text(_last_action_variant))
 	_action_badge_lbl.add_theme_font_override("font", _H.bold_font())
@@ -1474,7 +1476,7 @@ func _refresh_inspector() -> void:
 		ch.queue_free()
 	for tn in tool_names:
 		var pill := PanelContainer.new()
-		pill.add_theme_stylebox_override("panel", t.make_tag("purple", OpenUITheme.RADIUS_FULL))
+		pill.add_theme_stylebox_override("panel", t.make_tag("purple", OpenUITheme.RADIUS_PILL))
 		var lbl := Label.new()
 		lbl.text = str(tn) + "()"
 		lbl.add_theme_color_override("font_color", t.semantic_text("purple"))
@@ -1487,7 +1489,7 @@ func _refresh_inspector() -> void:
 	var errs: Array = _openui_view.get_errors()
 	var total_errs := errs.size() + (0 if _stream_error_msg.is_empty() else 1)
 	var err_var := "success" if total_errs == 0 else "danger"
-	_errors_badge.add_theme_stylebox_override("panel", t.make_tag(err_var, OpenUITheme.RADIUS_FULL))
+	_errors_badge.add_theme_stylebox_override("panel", t.make_tag(err_var, OpenUITheme.RADIUS_PILL))
 	_errors_badge_lbl.text = "✓ 0 errors" if total_errs == 0 else ("✕ %d error%s" % [total_errs, "" if total_errs == 1 else "s"])
 	_errors_badge_lbl.add_theme_color_override("font_color", t.semantic_text(err_var))
 	_errors_badge_lbl.add_theme_font_override("font", _H.bold_font())

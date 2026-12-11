@@ -5,6 +5,7 @@ extends PanelContainer
 
 const _H = preload("res://addons/openui/components/content/openui_ui_helpers.gd")
 
+var _header_panel: PanelContainer = null
 var _lang_lbl: Label = null
 var _copy_btn: Button = null
 var _divider: ColorRect = null
@@ -21,13 +22,18 @@ func _init() -> void:
 	vb.add_theme_constant_override("separation", 0)
 	add_child(vb)
 
+	_header_panel = PanelContainer.new()
+	_header_panel.name = "HeaderBar"
+	_header_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vb.add_child(_header_panel)
+
 	var header_margin := MarginContainer.new()
 	header_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header_margin.add_theme_constant_override("margin_left", OpenUITheme.SPACE_M)
 	header_margin.add_theme_constant_override("margin_right", OpenUITheme.SPACE_S)
 	header_margin.add_theme_constant_override("margin_top", OpenUITheme.SPACE_XS)
 	header_margin.add_theme_constant_override("margin_bottom", OpenUITheme.SPACE_XS)
-	vb.add_child(header_margin)
+	_header_panel.add_child(header_margin)
 
 	var header := HBoxContainer.new()
 	header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -91,11 +97,23 @@ func apply_openui_props(props: Dictionary, ctx: Variant) -> void:
 	_code_string = _H.prop_str(props, "codeString", "")
 
 	var sb := theme.make_panel("sunk", OpenUITheme.RADIUS_L, 1)
-	sb.content_margin_left = 0
-	sb.content_margin_right = 0
-	sb.content_margin_top = 0
-	sb.content_margin_bottom = 0
+	sb.content_margin_left = 1
+	sb.content_margin_right = 1
+	sb.content_margin_top = 1
+	sb.content_margin_bottom = 1
 	add_theme_stylebox_override("panel", sb)
+
+	var header_sb := StyleBoxFlat.new()
+	OpenUITheme.apply_crisp_corners(header_sb, OpenUITheme.RADIUS_L - 1, 16)
+	header_sb.corner_radius_bottom_left = 0
+	header_sb.corner_radius_bottom_right = 0
+	header_sb.set_border_width_all(0)
+	header_sb.bg_color = theme.surface_elevated() if theme.is_dark() else theme.surface()
+	header_sb.content_margin_left = 0
+	header_sb.content_margin_right = 0
+	header_sb.content_margin_top = 0
+	header_sb.content_margin_bottom = 0
+	_header_panel.add_theme_stylebox_override("panel", header_sb)
 
 	_lang_lbl.text = lang.to_upper()
 	_lang_lbl.add_theme_color_override("font_color", theme.text_secondary())
