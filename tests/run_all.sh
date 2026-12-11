@@ -35,7 +35,7 @@ if [[ -z "$NODE_BIN" ]]; then
 	exit 1
 fi
 
-TOTAL_STEPS=7
+TOTAL_STEPS=9
 PASSED_STEPS=0
 START_TS="$(date +%s)"
 
@@ -88,10 +88,16 @@ run_step 4 "Runtime Reconciler, Queries, Mutations, Forms & Security Suite" \
 run_step 5 "SSE Client, Theme Tokens & Native Chart Integration Suite" \
 	"$GODOT_BIN" --headless --path . --script res://tests/run_sse_integration.gd
 
-run_step 6 "Export Standard Library Spec (openui-spec.json)" \
+run_step 6 "Pure-GDScript OpenUIPrompt, Cloud Config & SSE Presets Parity Suite" \
+	"$GODOT_BIN" --headless --path . --script res://tests/run_prompt_tests.gd
+
+run_step 7 "Extra Widgets (88 Controls), Charts, Calendar, Shimmer, Themes & Editor Dock" \
+	"$GODOT_BIN" --headless --path . --script res://tests/run_extra_widgets.gd
+
+run_step 8 "Export Standard Library Spec (openui-spec.json)" \
 	"$GODOT_BIN" --headless --path . --script res://tests/export_spec.gd
 
-run_step 7 "@openuidev/lang-core System Prompt & Parser Parity Verification" \
+run_step 9 "@openuidev/lang-core System Prompt & Parser Parity Verification" \
 	"$NODE_BIN" tests/verify_prompt_parity.mjs examples/server/openui-spec.json
 
 END_TS="$(date +%s)"

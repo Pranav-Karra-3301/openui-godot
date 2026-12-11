@@ -17,6 +17,12 @@ const STATE_COMPLETED := "completed"
 const STATE_ERROR := "error"
 const STATE_CANCELLED := "cancelled"
 
+## Direct OpenAI-compatible provider base URL presets for start_chat_completions().
+const PRESET_OPENUI_GATEWAY := "https://api.thesys.dev/v1"
+const PRESET_NEBIUS := "https://api.tokenfactory.nebius.com/v1"
+const PRESET_OPENAI := "https://api.openai.com/v1"
+const PRESET_OLLAMA := "http://localhost:11434/v1"
+
 const _MAX_POLL_ITERATIONS_PER_FRAME := 64
 
 ## Connection timeout in seconds (0 disables).
@@ -29,6 +35,9 @@ const _MAX_POLL_ITERATIONS_PER_FRAME := 64
 @export var max_response_bytes: int = 2 * 1024 * 1024
 ## Maximum single SSE event buffer size in bytes before aborting with size_limit (0 disables).
 @export var max_event_bytes: int = 512 * 1024
+## When true, merges multiple SSE deltas decoded during a single _process()/poll_once() call
+## into one chunk_received(merged_delta) emission while preserving exact UTF-8, errors, and EOF.
+@export var coalesce_deltas_per_poll: bool = false
 
 var _state: String = STATE_IDLE
 var _protocol: String = "auto"
@@ -62,9 +71,13 @@ var _text_buffer: String = ""
 var _event_type: String = ""
 var _data_lines: PackedStringArray = PackedStringArray()
 var _current_event_bytes: int = 0
+var _current_event_max_bytes: int = 0
 var _last_event_id: String = ""
 var _accumulated_text: String = ""
 var _saw_terminal_event: bool = false
+var _json_parser: JSON = JSON.new()
+var _coalescing_active: bool = false
+var _coalesced_deltas: PackedStringArray = PackedStringArray()
 
 # Offline mock stream state
 var _mock_active: bool = false
@@ -117,6 +130,39 @@ func start_get(
 	_start_request(HTTPClient.METHOD_GET, url, PackedByteArray(), headers, protocol)
 
 
+## Convenience wrapper for OpenAI-compatible Chat Completions SSE endpoints
+## (OpenUI Gateway, Nebius Token Factory, OpenAI, Ollama, vLLM, etc.).
+func start_chat_completions(
+	base_url: String,
+	api_key: String,
+	model: String,
+	messages: Array,
+	extra_headers: Dictionary = {}
+) -> void:
+	var clean_base := base_url.strip_edges().rstrip("/")
+	var endpoint := clean_base
+	if not clean_base.is_empty() and not clean_base.ends_with("/chat/completions"):
+		endpoint = clean_base + "/chat/completions"
+
+	var headers := extra_headers.duplicate()
+	var trimmed_key := api_key.strip_edges()
+	if not trimmed_key.is_empty():
+		var has_auth := false
+		for k in headers.keys():
+			if str(k).strip_edges().to_lower() == "authorization":
+				has_auth = true
+				break
+		if not has_auth:
+			headers["Authorization"] = "Bearer %s" % trimmed_key
+
+	var body := {
+		"model": model,
+		"messages": messages,
+		"stream": true,
+	}
+	start_post(endpoint, body, headers, "auto")
+
+
 func start_mock_stream(
 	full_text: String,
 	chunk_size: int = 18,
@@ -136,6 +182,8 @@ func start_mock_stream(
 
 func cancel() -> void:
 	_request_id += 1
+	_coalescing_active = false
+	_coalesced_deltas = PackedStringArray()
 	if not is_active():
 		return
 	_close_transport()
@@ -186,9 +234,12 @@ func _reset_internal() -> void:
 	_event_type = ""
 	_data_lines = PackedStringArray()
 	_current_event_bytes = 0
+	_current_event_max_bytes = 0
 	_last_event_id = ""
 	_accumulated_text = ""
 	_saw_terminal_event = false
+	_coalescing_active = false
+	_coalesced_deltas = PackedStringArray()
 
 
 func _close_transport() -> void:
@@ -356,6 +407,9 @@ func _process_mock(delta: float) -> void:
 
 	_mock_timer += delta
 	var guard := 0
+	var use_coalesce := coalesce_deltas_per_poll
+	if use_coalesce:
+		_coalescing_active = true
 	while _mock_timer >= _mock_interval and _request_id == req_id and is_active() and guard < _MAX_POLL_ITERATIONS_PER_FRAME:
 		guard += 1
 		_mock_timer -= _mock_interval
@@ -363,10 +417,14 @@ func _process_mock(delta: float) -> void:
 		_mock_offset += piece.length()
 		_emit_chunk(piece, req_id)
 		if _request_id != req_id or not is_active():
+			_coalescing_active = false
 			return
 		if _mock_offset >= _mock_text.length():
 			_complete_stream(req_id)
 			return
+	if use_coalesce:
+		_coalescing_active = false
+		_flush_coalesced_deltas(req_id)
 
 
 # ------------------------------------------------------------------------------
@@ -468,6 +526,9 @@ func _process_http(delta: float) -> void:
 				var got_bytes := false
 				var empty_probes := 0
 				var drain_iters := 0
+				var use_coalesce := coalesce_deltas_per_poll and not _is_error_response and not _is_json_response
+				if use_coalesce:
+					_coalescing_active = true
 				while _request_id == req_id and is_active() and _http != null and _http.get_status() == HTTPClient.STATUS_BODY and drain_iters < max_iters:
 					drain_iters += 1
 					var chunk := _http.read_response_body_chunk()
@@ -476,6 +537,7 @@ func _process_http(delta: float) -> void:
 						empty_probes = 0
 						_idle_timer = 0.0
 						if not _record_body_bytes(chunk.size(), req_id):
+							_coalescing_active = false
 							return
 						if _is_error_response:
 							_error_body_bytes.append_array(chunk)
@@ -484,8 +546,13 @@ func _process_http(delta: float) -> void:
 						else:
 							_on_raw_bytes(chunk, req_id)
 						if _request_id != req_id or not is_active():
+							_coalescing_active = false
 							return
 						if _expected_body_length >= 0 and _received_body_bytes >= _expected_body_length:
+							_coalescing_active = false
+							_flush_coalesced_deltas(req_id)
+							if _request_id != req_id or not is_active():
+								return
 							_handle_body_eof(req_id)
 							return
 					else:
@@ -497,6 +564,10 @@ func _process_http(delta: float) -> void:
 							empty_probes += 1
 							continue
 						break
+
+				if use_coalesce:
+					_coalescing_active = false
+					_flush_coalesced_deltas(req_id)
 
 				if _request_id != req_id or not is_active() or _http == null:
 					return
@@ -755,14 +826,15 @@ func _feed_sse_text(text: String, is_eof: bool, req_id: int) -> bool:
 		work = work.substr(0, work.length() - 1)
 		held_cr = true
 
-	work = work.replace("\r\n", "\n").replace("\r", "\n")
+	if work.contains("\r"):
+		work = work.replace("\r\n", "\n").replace("\r", "\n")
 
 	var start := 0
 	var nl := work.find("\n", start)
 	while nl >= 0:
 		var line := work.substr(start, nl - start)
 		start = nl + 1
-		if max_event_bytes > 0 and line.to_utf8_buffer().size() > max_event_bytes:
+		if max_event_bytes > 0 and line.length() * 4 > max_event_bytes and line.to_utf8_buffer().size() > max_event_bytes:
 			_fail_stream("size_limit", "SSE line exceeded maximum event size of %d bytes" % max_event_bytes, "client_error", req_id)
 			return false
 		_process_sse_line(line, req_id)
@@ -791,10 +863,11 @@ func _feed_sse_text(text: String, is_eof: bool, req_id: int) -> bool:
 		_data_lines = PackedStringArray()
 		_event_type = ""
 		_current_event_bytes = 0
+		_current_event_max_bytes = 0
 		return has_unterminated
 
 	_text_buffer = remaining + ("\r" if held_cr else "")
-	if max_event_bytes > 0 and _text_buffer.to_utf8_buffer().size() > max_event_bytes:
+	if max_event_bytes > 0 and _text_buffer.length() * 4 > max_event_bytes and _text_buffer.to_utf8_buffer().size() > max_event_bytes:
 		_fail_stream("size_limit", "SSE line buffer exceeded maximum event size of %d bytes" % max_event_bytes, "client_error", req_id)
 	return false
 
@@ -809,6 +882,7 @@ func _process_sse_line(line: String, req_id: int) -> void:
 		else:
 			_event_type = ""
 			_current_event_bytes = 0
+			_current_event_max_bytes = 0
 		return
 
 	# SSE comment line (e.g. ": keep-alive")
@@ -831,11 +905,17 @@ func _process_sse_line(line: String, req_id: int) -> void:
 		"event":
 			_event_type = value.strip_edges()
 		"data":
-			_current_event_bytes += value.to_utf8_buffer().size() + 1
-			if max_event_bytes > 0 and _current_event_bytes > max_event_bytes:
-				_fail_stream("size_limit", "SSE event exceeded maximum size of %d bytes" % max_event_bytes, "client_error", req_id)
-				return
 			_data_lines.append(value)
+			if max_event_bytes > 0:
+				_current_event_max_bytes += value.length() * 4 + 1
+				if _current_event_max_bytes > max_event_bytes:
+					var exact_bytes := 0
+					for dl in _data_lines:
+						exact_bytes += dl.to_utf8_buffer().size() + 1
+					_current_event_bytes = exact_bytes
+					if _current_event_bytes > max_event_bytes:
+						_fail_stream("size_limit", "SSE event exceeded maximum size of %d bytes" % max_event_bytes, "client_error", req_id)
+						return
 		"id":
 			_last_event_id = value
 		_:
@@ -845,11 +925,12 @@ func _process_sse_line(line: String, req_id: int) -> void:
 func _dispatch_sse_event(req_id: int) -> void:
 	if _request_id != req_id or not is_active():
 		return
-	var payload := "\n".join(_data_lines)
+	var payload := _data_lines[0] if _data_lines.size() == 1 else "\n".join(_data_lines)
 	var ev_name := _event_type
 	_data_lines = PackedStringArray()
 	_event_type = ""
 	_current_event_bytes = 0
+	_current_event_max_bytes = 0
 	_handle_sse_payload(payload, ev_name, req_id)
 
 
@@ -872,13 +953,12 @@ func _handle_sse_payload(payload: String, ev_name: String = "", req_id: int = -1
 		_emit_chunk(payload, req_id)
 		return
 
-	var json := JSON.new()
-	var parse_err := json.parse(trimmed)
-	if parse_err != OK or not (json.data is Dictionary):
+	var parse_err := _json_parser.parse(trimmed)
+	if parse_err != OK or not (_json_parser.data is Dictionary):
 		# Ignore non-JSON SSE control frames cleanly.
 		return
 
-	var obj: Dictionary = json.data
+	var obj: Dictionary = _json_parser.data
 
 	# 1. Mid-stream errors (OpenUI Gateway / OpenAI Chat / OpenAI Responses / Simple)
 	if obj.has("error") and obj["error"] != null:
@@ -983,10 +1063,25 @@ func _handle_sse_payload(payload: String, ev_name: String = "", req_id: int = -1
 # ------------------------------------------------------------------------------
 # Signal Dispatch Helpers
 # ------------------------------------------------------------------------------
+func _flush_coalesced_deltas(req_id: int) -> void:
+	if _coalesced_deltas.is_empty():
+		return
+	if _request_id != req_id or not is_active():
+		_coalesced_deltas = PackedStringArray()
+		return
+	var merged := _coalesced_deltas[0] if _coalesced_deltas.size() == 1 else "".join(_coalesced_deltas)
+	_coalesced_deltas = PackedStringArray()
+	_accumulated_text += merged
+	chunk_received.emit(merged)
+
+
 func _emit_chunk(delta: String, req_id: int = -1) -> void:
 	if req_id < 0:
 		req_id = _request_id
 	if _request_id != req_id or not is_active():
+		return
+	if _coalescing_active:
+		_coalesced_deltas.append(delta)
 		return
 	_accumulated_text += delta
 	chunk_received.emit(delta)
@@ -995,6 +1090,10 @@ func _emit_chunk(delta: String, req_id: int = -1) -> void:
 func _complete_stream(req_id: int = -1) -> void:
 	if req_id < 0:
 		req_id = _request_id
+	if _request_id != req_id or not is_active():
+		return
+	_coalescing_active = false
+	_flush_coalesced_deltas(req_id)
 	if _request_id != req_id or not is_active():
 		return
 	var final_text := _accumulated_text
@@ -1010,6 +1109,13 @@ func _complete_stream(req_id: int = -1) -> void:
 func _fail_stream(code: String, message: String, error_type: String, req_id: int = -1) -> void:
 	if req_id < 0:
 		req_id = _request_id
+	if _request_id != req_id:
+		return
+	if _state == STATE_ERROR or _state == STATE_CANCELLED or _state == STATE_COMPLETED:
+		return
+	_coalescing_active = false
+	if is_active():
+		_flush_coalesced_deltas(req_id)
 	if _request_id != req_id:
 		return
 	if _state == STATE_ERROR or _state == STATE_CANCELLED or _state == STATE_COMPLETED:

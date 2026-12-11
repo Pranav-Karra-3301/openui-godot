@@ -11,6 +11,17 @@ const MAX_STATE_DEFAULT_STEPS: int = 100000
 const MAX_DYNAMIC_WALK_STEPS: int = 100000
 const MAX_MATERIALIZE_STEPS: int = 200000
 
+static var _prop_path_cache: Dictionary = {}
+
+static func _prop_path(pname: String) -> String:
+	var cached: Variant = _prop_path_cache.get(pname, null)
+	if cached != null:
+		return cached as String
+	var p: String = "/" + pname
+	if _prop_path_cache.size() < 2048:
+		_prop_path_cache[pname] = p
+	return p
+
 static func empty_result(incomplete: bool = true, compiled_schema: Dictionary = {}) -> OpenUITypes.ParseResult:
 	var r := OpenUITypes.ParseResult.new()
 	r.incomplete = incomplete
@@ -59,14 +70,93 @@ static func _only_builtin_functions(node: OpenUITypes.AstNode) -> bool:
 	)
 	return ok[0]
 
+static func _stamp_ast_rec(node: OpenUITypes.AstNode, stmt_id: String, root_expr: OpenUITypes.AstNode, counter: Array, depth: int) -> void:
+	if node == null or depth > 128:
+		return
+	match node.k:
+		"Comp":
+			if not node.fn and not OpenUIBuiltins.is_builtin(node.name) and not OpenUIBuiltins.is_reserved_call(node.name):
+				if node == root_expr:
+					node.component_id = stmt_id
+				else:
+					node.component_id = "%s.%d" % [stmt_id, int(counter[0])]
+					counter[0] = int(counter[0]) + 1
+			for a in node.args:
+				_stamp_ast_rec(a, stmt_id, root_expr, counter, depth + 1)
+			if node.has_mapped_props:
+				for mk in node.mapped_props:
+					_stamp_ast_rec(node.mapped_props[mk], stmt_id, root_expr, counter, depth + 1)
+		"Arr":
+			for e in node.els:
+				_stamp_ast_rec(e, stmt_id, root_expr, counter, depth + 1)
+		"Obj":
+			for entry in node.entries:
+				_stamp_ast_rec(entry[1], stmt_id, root_expr, counter, depth + 1)
+		"BinOp":
+			_stamp_ast_rec(node.left, stmt_id, root_expr, counter, depth + 1)
+			_stamp_ast_rec(node.right, stmt_id, root_expr, counter, depth + 1)
+		"UnaryOp":
+			_stamp_ast_rec(node.operand, stmt_id, root_expr, counter, depth + 1)
+		"Ternary":
+			_stamp_ast_rec(node.cond, stmt_id, root_expr, counter, depth + 1)
+			_stamp_ast_rec(node.then_branch, stmt_id, root_expr, counter, depth + 1)
+			_stamp_ast_rec(node.else_branch, stmt_id, root_expr, counter, depth + 1)
+		"Member":
+			_stamp_ast_rec(node.obj, stmt_id, root_expr, counter, depth + 1)
+		"Index":
+			_stamp_ast_rec(node.obj, stmt_id, root_expr, counter, depth + 1)
+			_stamp_ast_rec(node.index, stmt_id, root_expr, counter, depth + 1)
+		"Assign":
+			_stamp_ast_rec(node.value, stmt_id, root_expr, counter, depth + 1)
+
+static func stamp_statement_ast(stmt_id: String, expr: OpenUITypes.AstNode) -> void:
+	if expr == null or expr.stamped:
+		return
+	expr.stamped = true
+	var counter: Array = [0]
+	_stamp_ast_rec(expr, stmt_id, expr, counter, 0)
+
+static func collect_state_refs_into(node: Variant, out_refs: Dictionary, depth: int = 0) -> void:
+	if depth > 128 or not OpenUITypes.is_ast_node(node):
+		return
+	var cur: OpenUITypes.AstNode = node as OpenUITypes.AstNode
+	match cur.k:
+		"StateRef":
+			out_refs[cur.n] = true
+		"Comp":
+			for a in cur.args:
+				collect_state_refs_into(a, out_refs, depth + 1)
+			if cur.has_mapped_props:
+				for mk in cur.mapped_props:
+					collect_state_refs_into(cur.mapped_props[mk], out_refs, depth + 1)
+		"Arr":
+			for e in cur.els:
+				collect_state_refs_into(e, out_refs, depth + 1)
+		"Obj":
+			for entry in cur.entries:
+				collect_state_refs_into(entry[1], out_refs, depth + 1)
+		"BinOp":
+			collect_state_refs_into(cur.left, out_refs, depth + 1)
+			collect_state_refs_into(cur.right, out_refs, depth + 1)
+		"UnaryOp":
+			collect_state_refs_into(cur.operand, out_refs, depth + 1)
+		"Ternary":
+			collect_state_refs_into(cur.cond, out_refs, depth + 1)
+			collect_state_refs_into(cur.then_branch, out_refs, depth + 1)
+			collect_state_refs_into(cur.else_branch, out_refs, depth + 1)
+		"Member":
+			collect_state_refs_into(cur.obj, out_refs, depth + 1)
+		"Index":
+			collect_state_refs_into(cur.obj, out_refs, depth + 1)
+			collect_state_refs_into(cur.index, out_refs, depth + 1)
+		"Assign":
+			collect_state_refs_into(cur.value, out_refs, depth + 1)
+
 static func collect_query_deps(node: Variant) -> Array:
 	if not OpenUITypes.is_ast_node(node):
 		return []
 	var refs: Dictionary = {}
-	OpenUITypes.walk_ast(node as OpenUITypes.AstNode, func(cur: OpenUITypes.AstNode) -> void:
-		if cur.k == "StateRef":
-			refs[cur.n] = true
-	)
+	collect_state_refs_into(node, refs, 0)
 	return refs.keys()
 
 static func _collect_query_reads(nodes: Array) -> Array:
@@ -176,36 +266,50 @@ static func _state_default(
 
 # ─── Dynamic prop detection & statementId tagging ────────────────────────────
 
-static func contains_dynamic_value(v: Variant, depth: int = 0, steps: Array = [0]) -> bool:
-	if v == null or depth > 128:
+static func _contains_dynamic_rec(v: Variant, depth: int, steps: Array) -> bool:
+	var t: int = typeof(v)
+	if t == TYPE_NIL or t == TYPE_BOOL or t == TYPE_INT or t == TYPE_FLOAT or t == TYPE_STRING or depth > 128:
 		return false
 	steps[0] = int(steps[0]) + 1
 	if int(steps[0]) > MAX_DYNAMIC_WALK_STEPS:
 		return false
-	if OpenUITypes.is_ast_node(v):
-		return true
-	if OpenUITypes.is_element_node(v):
-		var el: OpenUITypes.ElementNode = v
-		return el.has_dynamic_props
-	var t: int = typeof(v)
+	if t == TYPE_OBJECT:
+		if OpenUITypes.is_ast_node(v):
+			return true
+		if OpenUITypes.is_element_node(v):
+			return (v as OpenUITypes.ElementNode).has_dynamic_props
+		return false
 	if t == TYPE_ARRAY:
 		for item in (v as Array):
 			if int(steps[0]) > MAX_DYNAMIC_WALK_STEPS:
 				return false
-			if contains_dynamic_value(item, depth + 1, steps):
+			if _contains_dynamic_rec(item, depth + 1, steps):
 				return true
 		return false
 	if t == TYPE_DICTIONARY:
 		var d: Dictionary = v
 		if d.has("steps") and typeof(d["steps"]) == TYPE_ARRAY:
 			return true
-		for dv in d.values():
+		for dk in d:
 			if int(steps[0]) > MAX_DYNAMIC_WALK_STEPS:
 				return false
-			if contains_dynamic_value(dv, depth + 1, steps):
+			if _contains_dynamic_rec(d[dk], depth + 1, steps):
 				return true
 		return false
 	return false
+
+static func contains_dynamic_value(v: Variant, depth: int = 0, steps: Array = []) -> bool:
+	var t: int = typeof(v)
+	if t == TYPE_NIL or t == TYPE_BOOL or t == TYPE_INT or t == TYPE_FLOAT or t == TYPE_STRING or depth > 128:
+		return false
+	if t == TYPE_OBJECT:
+		if OpenUITypes.is_ast_node(v):
+			return true
+		if OpenUITypes.is_element_node(v):
+			return (v as OpenUITypes.ElementNode).has_dynamic_props
+		return false
+	var st: Array = steps if not steps.is_empty() else [0]
+	return _contains_dynamic_rec(v, depth, st)
 
 static func with_statement_id(el: OpenUITypes.ElementNode, id: String) -> OpenUITypes.ElementNode:
 	if el.statement_id.is_empty() or el.statement_id == id:
@@ -215,9 +319,18 @@ static func with_statement_id(el: OpenUITypes.ElementNode, id: String) -> OpenUI
 	copy.statement_id = id
 	return copy
 
+static func _get_cdefs(ctx: Dictionary) -> Dictionary:
+	if ctx.has("cdefs"):
+		return ctx["cdefs"]
+	return OpenUIBuiltins.get_call_defs(ctx.get("compiled_schema", {}))
+
+static func _get_comps(ctx: Dictionary) -> Dictionary:
+	if ctx.has("comps"):
+		return ctx["comps"]
+	return (ctx.get("compiled_schema", {}) as Dictionary).get("components", {})
+
 static func _is_runtime_call(name: String, ctx: Dictionary) -> bool:
-	var compiled: Dictionary = ctx.get("compiled_schema", {})
-	var cdefs: Dictionary = OpenUIBuiltins.get_call_defs(compiled)
+	var cdefs: Dictionary = _get_cdefs(ctx)
 	return cdefs.has(name) or OpenUIBuiltins.is_reserved_call(name)
 
 # ─── Reference resolution (hoisting + memoization + cycle tracking) ──────────
@@ -238,12 +351,26 @@ static func _resolve_ref(name: String, ctx: Dictionary, mode: String, depth: int
 		return OpenUITypes.make_ph(name) if mode == "expr" else null
 
 	var target: OpenUITypes.AstNode = syms[name]
-	var unreached: Dictionary = ctx["unreached"]
-	unreached.erase(name)
+	var streaming_fast: bool = bool(ctx.get("streaming_fast", false))
+	if not streaming_fast:
+		var unreached: Dictionary = ctx["unreached"]
+		unreached.erase(name)
 
 	if target.k == "Comp" and OpenUIBuiltins.is_reserved_call(target.name):
 		var ref_type: String = "mutation" if target.name == "Mutation" else "query"
 		return OpenUITypes.make_runtime_ref(name, ref_type)
+
+	var use_mat_cache: bool = ctx.has("mat_cache")
+	var is_pending: bool = false
+	if use_mat_cache:
+		var pending_ids: Dictionary = ctx["pending_ids"]
+		is_pending = pending_ids.has(name)
+		if is_pending:
+			ctx["pending_hits"] = int(ctx["pending_hits"]) + 1
+		elif mode == "value":
+			var mat_cache: Dictionary = ctx["mat_cache"]
+			if mat_cache.has(name):
+				return mat_cache[name]
 
 	var scope_sig: String = ""
 	if mode == "expr" and not scoped_refs.is_empty():
@@ -253,18 +380,41 @@ static func _resolve_ref(name: String, ctx: Dictionary, mode: String, depth: int
 	var key: String = "%s:%s%s" % [mode, name, scope_sig]
 	var memo: Dictionary = ctx["memo"]
 	if memo.has(key):
+		if use_mat_cache and (ctx["impure_memo"] as Dictionary).has(key):
+			ctx["pending_hits"] = int(ctx["pending_hits"]) + 1
 		return memo[key]
 
 	visited[name] = true
 	var prev_stmt: String = str(ctx.get("current_statement_id", ""))
 	ctx["current_statement_id"] = name
 	var cycle_hits_before: int = int(ctx.get("cycle_hits", 0))
+	var unres_before: int = (ctx["unres"] as Array).size()
+	var pending_before: int = int(ctx.get("pending_hits", 0))
+	var prev_partial: bool = bool(ctx.get("partial", false))
+	if use_mat_cache:
+		ctx["partial"] = bool(ctx["stream_was_incomplete"]) if is_pending else false
 
 	var value: Variant = materialize_value(target, ctx, depth) if mode == "value" else _materialize_expr_internal(target, ctx, scoped_refs, depth)
 	if mode == "value" and OpenUITypes.is_element_node(value):
 		value = with_statement_id(value, name)
-	if int(ctx.get("cycle_hits", 0)) == cycle_hits_before:
+
+	var no_cycles: bool = int(ctx.get("cycle_hits", 0)) == cycle_hits_before
+	if no_cycles:
 		memo[key] = value
+
+	if use_mat_cache:
+		ctx["partial"] = prev_partial
+		var is_pure: bool = (
+			not is_pending
+			and no_cycles
+			and (ctx["unres"] as Array).size() == unres_before
+			and int(ctx.get("pending_hits", 0)) == pending_before
+			and int(ctx.get("steps", 0)) <= MAX_MATERIALIZE_STEPS
+		)
+		if is_pure and mode == "value":
+			(ctx["mat_cache"] as Dictionary)[name] = value
+		elif not is_pure:
+			(ctx["impure_memo"] as Dictionary)[key] = true
 
 	ctx["current_statement_id"] = prev_stmt
 	visited.erase(name)
@@ -321,8 +471,7 @@ static func _materialize_call(node: OpenUITypes.AstNode, ctx: Dictionary, mat_ar
 	var next_args: Array = []
 	for a in node.args:
 		next_args.append(mat_arg.call(a))
-	var compiled: Dictionary = ctx.get("compiled_schema", {})
-	var cdefs: Dictionary = OpenUIBuiltins.get_call_defs(compiled)
+	var cdefs: Dictionary = _get_cdefs(ctx)
 	var def: Variant = cdefs.get(node.name, null)
 	if typeof(def) != TYPE_DICTIONARY or bool((def as Dictionary).get("lazy", false)):
 		var copy := node.duplicate_shallow()
@@ -352,8 +501,7 @@ static func _materialize_call(node: OpenUITypes.AstNode, ctx: Dictionary, mat_ar
 	return OpenUITypes.make_null()
 
 static func _materialize_lazy_builtin(node: OpenUITypes.AstNode, ctx: Dictionary, scoped_refs: Dictionary, depth: int) -> OpenUITypes.AstNode:
-	var compiled: Dictionary = ctx.get("compiled_schema", {})
-	var cdefs: Dictionary = OpenUIBuiltins.get_call_defs(compiled)
+	var cdefs: Dictionary = _get_cdefs(ctx)
 	var def: Variant = cdefs.get(node.name, null)
 	if typeof(def) != TYPE_DICTIONARY:
 		return null
@@ -415,7 +563,7 @@ static func _materialize_expr_internal(node: OpenUITypes.AstNode, ctx: Dictionar
 			var recursed: Array = []
 			for a in node.args:
 				recursed.append(_materialize_expr_internal(a, ctx, scoped_refs, depth + 1))
-			var comps: Dictionary = (ctx.get("compiled_schema", {}) as Dictionary).get("components", {})
+			var comps: Dictionary = _get_comps(ctx)
 			if comps.has(node.name):
 				var params: Array = comps[node.name]["params"]
 				var mp: Dictionary = {}
@@ -542,7 +690,7 @@ static func materialize_value(node: OpenUITypes.AstNode, ctx: Dictionary, depth:
 					return materialize_expr(a, ctx, depth + 1)
 				)
 
-			var comps: Dictionary = (ctx.get("compiled_schema", {}) as Dictionary).get("components", {})
+			var comps: Dictionary = _get_comps(ctx)
 			if not comps.has(cname):
 				OpenUISchemaValidator.push_validation_issue(ctx, cname, "", {
 					"code": "unknown-component",
@@ -563,7 +711,7 @@ static func materialize_value(node: OpenUITypes.AstNode, ctx: Dictionary, depth:
 				var pschema: Variant = param.get("schema", null)
 				if pschema == null:
 					continue
-				var next: Variant = OpenUISchemaValidator.validate_schema_value(val, pschema, cname, "/%s" % pname, ctx)
+				var next: Variant = OpenUISchemaValidator.validate_schema_value(val, pschema, cname, _prop_path(pname), ctx)
 				if OpenUISentinels.is_invalid(next):
 					next = OpenUISchemaValidator.resolve_invalid_value(
 						bool(param.get("required", false)),
@@ -600,7 +748,7 @@ static func materialize_value(node: OpenUITypes.AstNode, ctx: Dictionary, depth:
 				var sig: String = OpenUISchemaValidator.build_params_signature(cname, def_params)
 				for p in still_invalid:
 					var pname: String = str(p["name"])
-					OpenUISchemaValidator.push_validation_issue(ctx, cname, "/%s" % pname, {
+					OpenUISchemaValidator.push_validation_issue(ctx, cname, _prop_path(pname), {
 						"code": "null-required" if props.has(pname) else "missing-required",
 						"signature": sig,
 					})
@@ -610,8 +758,8 @@ static func materialize_value(node: OpenUITypes.AstNode, ctx: Dictionary, depth:
 				return null
 
 			var has_dyn: bool = false
-			for pv in props.values():
-				if contains_dynamic_value(pv):
+			for pk in props:
+				if contains_dynamic_value(props[pk]):
 					has_dyn = true
 					break
 
@@ -649,16 +797,20 @@ static func _resolves_to_component_call(node: OpenUITypes.AstNode, syms: Diction
 		cur = syms.get(cur.n, null)
 	return is_component_call(cur)
 
-static func _extract_statements(stmts: Array, ctx: Dictionary, partial_ref: Dictionary) -> Dictionary:
-	var state_declarations: Dictionary = {}
-	var queries: Array = []
-	var mutations: Array = []
-
-	for s in stmts:
-		var stmt: OpenUITypes.Statement = s
-		match stmt.kind:
-			"state":
-				var mat_val: Variant = materialize_value(stmt.expr, ctx)
+static func _extract_single_statement(
+	stmt: OpenUITypes.Statement,
+	ctx: Dictionary,
+	state_declarations: Dictionary,
+	queries: Array,
+	mutations: Array
+) -> void:
+	match stmt.kind:
+		"state":
+			var mat_val: Variant = materialize_value(stmt.expr, ctx)
+			var mt: int = typeof(mat_val)
+			if mt == TYPE_NIL or mt == TYPE_BOOL or mt == TYPE_INT or mt == TYPE_FLOAT or mt == TYPE_STRING:
+				state_declarations[stmt.id] = mat_val
+			else:
 				var state_ectx := OpenUIEvaluator.EvalContext.new()
 				state_ectx.get_state = func(name: String) -> Variant:
 					return state_declarations.get(name, null)
@@ -666,69 +818,124 @@ static func _extract_statements(stmts: Array, ctx: Dictionary, partial_ref: Dict
 					return null
 				state_declarations[stmt.id] = _state_default(mat_val, state_declarations, 0, {}, [0], state_ectx)
 				state_ectx.dispose()
-			"query":
-				var prev_id: String = str(ctx.get("current_statement_id", ""))
-				ctx["current_statement_id"] = stmt.id
-				var qargs: Array = []
-				for a in stmt.call_args:
-					qargs.append(materialize_expr(a, ctx))
-				ctx["current_statement_id"] = prev_id
+		"query":
+			var prev_id: String = str(ctx.get("current_statement_id", ""))
+			ctx["current_statement_id"] = stmt.id
+			var qargs: Array = []
+			for a in stmt.call_args:
+				qargs.append(materialize_expr(a, ctx))
+			ctx["current_statement_id"] = prev_id
 
-				var info := OpenUITypes.QueryStatementInfo.new()
-				info.statement_id = stmt.id
-				info.tool_ast = qargs[0] if qargs.size() > 0 else null
-				info.args_ast = qargs[1] if qargs.size() > 1 else null
-				info.defaults_ast = qargs[2] if qargs.size() > 2 else null
-				info.refresh_ast = qargs[3] if qargs.size() > 3 else null
-				info.deps = collect_query_deps(info.args_ast)
-				info.wait_for = _collect_query_reads([info.tool_ast, info.args_ast])
-				info.complete = true
-				queries.append(info)
-			"mutation":
-				var prev_id: String = str(ctx.get("current_statement_id", ""))
-				ctx["current_statement_id"] = stmt.id
-				var margs: Array = []
-				for a in stmt.call_args:
-					margs.append(materialize_expr(a, ctx))
-				ctx["current_statement_id"] = prev_id
+			var info := OpenUITypes.QueryStatementInfo.new()
+			info.statement_id = stmt.id
+			info.tool_ast = qargs[0] if qargs.size() > 0 else null
+			info.args_ast = qargs[1] if qargs.size() > 1 else null
+			info.defaults_ast = qargs[2] if qargs.size() > 2 else null
+			info.refresh_ast = qargs[3] if qargs.size() > 3 else null
+			info.deps = collect_query_deps(info.args_ast)
+			info.wait_for = _collect_query_reads([info.tool_ast, info.args_ast])
+			info.complete = true
+			queries.append(info)
+		"mutation":
+			var prev_id: String = str(ctx.get("current_statement_id", ""))
+			ctx["current_statement_id"] = stmt.id
+			var margs: Array = []
+			for a in stmt.call_args:
+				margs.append(materialize_expr(a, ctx))
+			ctx["current_statement_id"] = prev_id
 
-				var minfo := OpenUITypes.MutationStatementInfo.new()
-				minfo.statement_id = stmt.id
-				minfo.tool_ast = margs[0] if margs.size() > 0 else null
-				minfo.args_ast = margs[1] if margs.size() > 1 else null
-				mutations.append(minfo)
+			var minfo := OpenUITypes.MutationStatementInfo.new()
+			minfo.statement_id = stmt.id
+			minfo.tool_ast = margs[0] if margs.size() > 0 else null
+			minfo.args_ast = margs[1] if margs.size() > 1 else null
+			mutations.append(minfo)
 
-	# Detect query dependency cycles
-	var cycles: Array = _find_query_cycles(queries)
-	var cycled_ids: Dictionary = {}
-	for cycle in cycles:
-		for cid in (cycle as Array):
-			cycled_ids[str(cid)] = true
-		var prev_id: String = str(ctx.get("current_statement_id", ""))
-		ctx["current_statement_id"] = str((cycle as Array)[0])
-		OpenUISchemaValidator.push_validation_issue(ctx, "Query", "", {
-			"code": "query-cycle",
-			"cycle": cycle,
-		})
-		ctx["current_statement_id"] = prev_id
-	for q in queries:
-		var qi: OpenUITypes.QueryStatementInfo = q
-		if cycled_ids.has(qi.statement_id):
-			qi.has_cycle = true
+static func _extract_statements(
+	stmts: Array,
+	ctx: Dictionary,
+	partial_ref: Dictionary,
+	stream_opts: Dictionary = {}
+) -> Dictionary:
+	var state_declarations: Dictionary = {}
+	var queries: Array = []
+	var mutations: Array = []
+	var streaming_fast: bool = bool(ctx.get("streaming_fast", false))
+	var has_fast_meta: bool = stream_opts.has("completed_auto_vars")
+
+	if has_fast_meta:
+		var c_states: Array = stream_opts["completed_state_stmts"]
+		var c_queries: Array = stream_opts["completed_query_stmts"]
+		var c_mutations: Array = stream_opts["completed_mutation_stmts"]
+		var p_stmts: Array = stream_opts["pending_stmts_list"]
+		for s in c_states:
+			_extract_single_statement(s as OpenUITypes.Statement, ctx, state_declarations, queries, mutations)
+		for s in c_queries:
+			_extract_single_statement(s as OpenUITypes.Statement, ctx, state_declarations, queries, mutations)
+		for s in c_mutations:
+			_extract_single_statement(s as OpenUITypes.Statement, ctx, state_declarations, queries, mutations)
+		for s in p_stmts:
+			var st: OpenUITypes.Statement = s
+			if st.kind != "value":
+				_extract_single_statement(st, ctx, state_declarations, queries, mutations)
+	else:
+		for s in stmts:
+			var stmt: OpenUITypes.Statement = s
+			if stmt.kind != "value":
+				_extract_single_statement(stmt, ctx, state_declarations, queries, mutations)
+
+	# Detect query dependency cycles (skip mid-stream when queries won't execute yet)
+	if not queries.is_empty() and not streaming_fast:
+		var cycles: Array = _find_query_cycles(queries)
+		var cycled_ids: Dictionary = {}
+		for cycle in cycles:
+			for cid in (cycle as Array):
+				cycled_ids[str(cid)] = true
+			var prev_id: String = str(ctx.get("current_statement_id", ""))
+			ctx["current_statement_id"] = str((cycle as Array)[0])
+			OpenUISchemaValidator.push_validation_issue(ctx, "Query", "", {
+				"code": "query-cycle",
+				"cycle": cycle,
+			})
+			ctx["current_statement_id"] = prev_id
+		for q in queries:
+			var qi: OpenUITypes.QueryStatementInfo = q
+			if cycled_ids.has(qi.statement_id):
+				qi.has_cycle = true
 
 	# Auto-declare any $var referenced in statements but not explicitly declared -> null default
 	var pref_name: String = str(partial_ref.get("name", ""))
 	var pref_stmts: Dictionary = partial_ref.get("stmts", {})
-	for s in stmts:
-		var stmt: OpenUITypes.Statement = s
-		var nodes: Array = []
-		if stmt.kind == "state" or stmt.kind == "value":
-			nodes = [stmt.expr]
-		elif stmt.kind == "query" or stmt.kind == "mutation":
-			nodes = stmt.call_args
-		for n in nodes:
-			for dep in collect_query_deps(n):
-				var ds: String = str(dep)
+	if has_fast_meta:
+		var completed_auto: Dictionary = stream_opts["completed_auto_vars"]
+		for ds in completed_auto:
+			if not state_declarations.has(ds):
+				state_declarations[ds] = null
+		var p_stmts: Array = stream_opts["pending_stmts_list"]
+		if not p_stmts.is_empty():
+			for s in p_stmts:
+				var stmt: OpenUITypes.Statement = s
+				var p_refs: Dictionary = {}
+				if stmt.kind == "state" or stmt.kind == "value":
+					collect_state_refs_into(stmt.expr, p_refs, 0)
+				elif stmt.kind == "query" or stmt.kind == "mutation":
+					for a in stmt.call_args:
+						collect_state_refs_into(a, p_refs, 0)
+				for ds in p_refs:
+					if not pref_name.is_empty() and ds == pref_name and pref_stmts.has(stmt):
+						continue
+					if not state_declarations.has(ds):
+						state_declarations[ds] = null
+	else:
+		var all_refs: Dictionary = {}
+		for s in stmts:
+			var stmt: OpenUITypes.Statement = s
+			all_refs.clear()
+			if stmt.kind == "state" or stmt.kind == "value":
+				collect_state_refs_into(stmt.expr, all_refs, 0)
+			elif stmt.kind == "query" or stmt.kind == "mutation":
+				for a in stmt.call_args:
+					collect_state_refs_into(a, all_refs, 0)
+			for ds in all_refs:
 				if not pref_name.is_empty() and ds == pref_name and pref_stmts.has(stmt):
 					continue
 				if not state_declarations.has(ds):
@@ -747,82 +954,109 @@ static func build_result(
 	stmt_count: int,
 	compiled_schema: Dictionary,
 	raw_code: String = "",
-	partial_ref: Dictionary = {}
+	partial_ref: Dictionary = {},
+	stream_opts: Dictionary = {}
 ) -> OpenUITypes.ParseResult:
 	var root_name: String = str(compiled_schema.get("root", ""))
 	var entry: Dictionary = _pick_entry(stmt_map, root_name)
 	var has_entry: bool = bool(entry["found"])
 	var entry_id: String = str(entry["id"])
+	var streaming_fast: bool = bool(stream_opts.get("streaming_fast", false))
 
-	# Build symbol table and stamp componentId on component calls
-	var syms: Dictionary = {}
-	for id in stmt_map:
-		var stmt: OpenUITypes.Statement = stmt_map[id]
-		var expr: OpenUITypes.AstNode = stmt.expr
-		syms[id] = expr
-		if expr != null and not expr.stamped:
-			expr.stamped = true
-			var counter: Array = [0]
-			OpenUITypes.walk_ast(expr, func(node: OpenUITypes.AstNode) -> void:
-				if is_component_call(node):
-					if node == expr:
-						node.component_id = str(id)
-					else:
-						node.component_id = "%s.%d" % [str(id), int(counter[0])]
-						counter[0] = int(counter[0]) + 1
-			)
+	# Build (or reuse pre-stamped) symbol table
+	var syms: Dictionary
+	if stream_opts.has("syms"):
+		syms = stream_opts["syms"]
+	else:
+		syms = {}
+		for id in stmt_map:
+			var stmt: OpenUITypes.Statement = stmt_map[id]
+			var expr: OpenUITypes.AstNode = stmt.expr
+			syms[id] = expr
+			if expr != null and not expr.stamped:
+				stamp_statement_ast(str(id), expr)
 
 	var unres: Array = []
 	var errors: Array = []
 	var unreached: Dictionary = {}
-	for id in stmt_map:
-		var sid: String = str(id)
-		if has_entry and sid == entry_id:
-			continue
-		var stmt: OpenUITypes.Statement = stmt_map[id]
-		if stmt.kind == "state" or stmt.kind == "query" or stmt.kind == "mutation":
-			continue
-		unreached[sid] = true
+	if not streaming_fast:
+		for id in stmt_map:
+			var sid: String = str(id)
+			if has_entry and sid == entry_id:
+				continue
+			var stmt: OpenUITypes.Statement = stmt_map[id]
+			if stmt.kind == "state" or stmt.kind == "query" or stmt.kind == "mutation":
+				continue
+			unreached[sid] = true
+
+	var cdefs: Dictionary = OpenUIBuiltins.get_call_defs(compiled_schema)
+	var comps: Dictionary = compiled_schema.get("components", {})
+
+	var use_mat_cache: bool = streaming_fast and stream_opts.has("mat_cache")
+	var pending_ids: Dictionary = stream_opts.get("pending_ids", {}) if use_mat_cache else {}
+	var entry_is_pending: bool = use_mat_cache and has_entry and pending_ids.has(entry_id)
+	var initial_partial: bool = was_incomplete if (not use_mat_cache or entry_is_pending) else false
 
 	var ctx: Dictionary = {
 		"syms": syms,
 		"compiled_schema": compiled_schema,
+		"cdefs": cdefs,
+		"comps": comps,
 		"errors": errors,
 		"unres": unres,
 		"visited": {},
-		"partial": was_incomplete,
+		"partial": initial_partial,
 		"current_statement_id": entry_id if has_entry else "",
 		"unreached": unreached,
 		"memo": {},
+		"streaming_fast": streaming_fast,
 	}
+	if use_mat_cache:
+		ctx["mat_cache"] = stream_opts["mat_cache"]
+		ctx["pending_ids"] = pending_ids
+		ctx["pending_hits"] = 0
+		ctx["impure_memo"] = {}
+		ctx["stream_was_incomplete"] = was_incomplete
 
 	var root_el: OpenUITypes.ElementNode = null
 	var root_expr: OpenUITypes.AstNode = null
 	if has_entry:
-		var materialized: Variant = materialize_value(syms[entry_id], ctx)
+		var materialized: Variant = null
+		if use_mat_cache and not entry_is_pending and (ctx["mat_cache"] as Dictionary).has(entry_id):
+			materialized = (ctx["mat_cache"] as Dictionary)[entry_id]
+		else:
+			var unres_before: int = unres.size()
+			var pending_before: int = int(ctx.get("pending_hits", 0))
+			var cycle_before: int = int(ctx.get("cycle_hits", 0))
+			materialized = materialize_value(syms[entry_id], ctx)
+			if OpenUITypes.is_element_node(materialized):
+				materialized = with_statement_id(materialized, entry_id)
+			if use_mat_cache and not entry_is_pending and unres.size() == unres_before and int(ctx.get("pending_hits", 0)) == pending_before and int(ctx.get("cycle_hits", 0)) == cycle_before and int(ctx.get("steps", 0)) <= MAX_MATERIALIZE_STEPS:
+				(ctx["mat_cache"] as Dictionary)[entry_id] = materialized
 		if OpenUITypes.is_element_node(materialized):
 			root_el = with_statement_id(materialized, entry_id)
 		elif OpenUITypes.is_ast_node(materialized) and contains_component(materialized):
 			root_expr = materialized
 
-	var extracted: Dictionary = _extract_statements(typed_stmts, ctx, partial_ref)
+	var extracted: Dictionary = _extract_statements(typed_stmts, ctx, partial_ref, stream_opts)
 
-	ctx["current_statement_id"] = entry_id if has_entry else ""
-	if not has_entry:
-		OpenUISchemaValidator.push_validation_issue(ctx, root_name, "", {
-			"code": "no-root",
-			"reason": "missing",
-		})
-	elif root_el == null and root_expr == null and not _resolves_to_component_call(syms.get(entry_id, null), syms):
-		OpenUISchemaValidator.push_validation_issue(ctx, root_name, "", {
-			"code": "no-root",
-			"reason": "not-component",
-		})
-	elif bool(entry["fallback"]):
-		OpenUISchemaValidator.push_validation_issue(ctx, root_name, "", {
-			"code": "no-root",
-			"reason": "fallback" if root_el != null else "missing",
-		})
+	if not streaming_fast:
+		ctx["current_statement_id"] = entry_id if has_entry else ""
+		if not has_entry:
+			OpenUISchemaValidator.push_validation_issue(ctx, root_name, "", {
+				"code": "no-root",
+				"reason": "missing",
+			})
+		elif root_el == null and root_expr == null and not _resolves_to_component_call(syms.get(entry_id, null), syms):
+			OpenUISchemaValidator.push_validation_issue(ctx, root_name, "", {
+				"code": "no-root",
+				"reason": "not-component",
+			})
+		elif bool(entry["fallback"]):
+			OpenUISchemaValidator.push_validation_issue(ctx, root_name, "", {
+				"code": "no-root",
+				"reason": "fallback" if root_el != null else "missing",
+			})
 
 	var res := OpenUITypes.ParseResult.new()
 	res.root = root_el
@@ -832,7 +1066,7 @@ static func build_result(
 	res.mutations = extracted["mutations"]
 	res.errors = errors
 	res.unresolved = unres
-	res.orphans = unreached.keys() if has_entry else []
+	res.orphans = unreached.keys() if (has_entry and not streaming_fast) else []
 	res.incomplete = was_incomplete
 	res.statement_count = stmt_count
 	res.entry_id = entry_id

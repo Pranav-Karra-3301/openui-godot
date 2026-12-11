@@ -127,8 +127,45 @@ static func strip_fences(input: String) -> String:
 		return "\n".join(outside)
 	return "\n".join(PackedStringArray(blocks))
 
+## Strip // and # line comments from a single line given incoming string quote state
+## (0 = none, 34 = '"', 39 = "'"). Returns [stripped_line: String, next_in_str: int].
+static func strip_comments_line(line: String, in_str: int) -> Array:
+	var n: int = line.length()
+	if n == 0:
+		return ["", in_str]
+	if in_str == 0 and not line.contains("\"") and not line.contains("'") and not line.contains("//") and not line.contains("#"):
+		return [line, 0]
+	var i: int = 0
+	var cut: int = -1
+	while i < n:
+		var cp: int = line.unicode_at(i)
+		if in_str != 0:
+			if cp == 92 and i + 1 < n: # '\'
+				i += 2
+				continue
+			if cp == in_str:
+				in_str = 0
+			i += 1
+			continue
+		if cp == 34 or cp == 39:
+			in_str = cp
+			i += 1
+			continue
+		if cp == 47 and i + 1 < n and line.unicode_at(i + 1) == 47: # '//'
+			cut = i
+			break
+		if cp == 35: # '#'
+			cut = i
+			break
+		i += 1
+	if cut != -1:
+		return [line.substr(0, cut).strip_edges(false, true), in_str]
+	return [line, in_str]
+
 ## Strip // and # line comments outside of strings (handles both " and ' delimiters).
 static func strip_comments(input: String) -> String:
+	if not input.contains("//") and not input.contains("#"):
+		return input
 	var in_str: int = 0 # 0 = none, 34 = '"', 39 = "'"
 	var out_lines: PackedStringArray = PackedStringArray()
 	for line in input.split("\n"):

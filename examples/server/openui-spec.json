@@ -32,6 +32,15 @@
       "Separator": {
         "$ref": "#/$defs/Separator"
       },
+      "Carousel": {
+        "$ref": "#/$defs/Carousel"
+      },
+      "SectionBlock": {
+        "$ref": "#/$defs/SectionBlock"
+      },
+      "SectionItem": {
+        "$ref": "#/$defs/SectionItem"
+      },
       "CardHeader": {
         "$ref": "#/$defs/CardHeader"
       },
@@ -71,6 +80,9 @@
       "ImageBlock": {
         "$ref": "#/$defs/ImageBlock"
       },
+      "ImageGallery": {
+        "$ref": "#/$defs/ImageGallery"
+      },
       "Icon": {
         "$ref": "#/$defs/Icon"
       },
@@ -82,6 +94,12 @@
       },
       "IconButton": {
         "$ref": "#/$defs/IconButton"
+      },
+      "FollowUpBlock": {
+        "$ref": "#/$defs/FollowUpBlock"
+      },
+      "FollowUpItem": {
+        "$ref": "#/$defs/FollowUpItem"
       },
       "Form": {
         "$ref": "#/$defs/Form"
@@ -131,6 +149,12 @@
       "ChipItem": {
         "$ref": "#/$defs/ChipItem"
       },
+      "OptionCards": {
+        "$ref": "#/$defs/OptionCards"
+      },
+      "OptionCard": {
+        "$ref": "#/$defs/OptionCard"
+      },
       "DatePicker": {
         "$ref": "#/$defs/DatePicker"
       },
@@ -139,6 +163,9 @@
       },
       "Col": {
         "$ref": "#/$defs/Col"
+      },
+      "EditableTable": {
+        "$ref": "#/$defs/EditableTable"
       },
       "EntityList": {
         "$ref": "#/$defs/EntityList"
@@ -167,6 +194,15 @@
       "ScatterChart": {
         "$ref": "#/$defs/ScatterChart"
       },
+      "RadarChart": {
+        "$ref": "#/$defs/RadarChart"
+      },
+      "RadialChart": {
+        "$ref": "#/$defs/RadialChart"
+      },
+      "SingleStackedBarChart": {
+        "$ref": "#/$defs/SingleStackedBarChart"
+      },
       "Series": {
         "$ref": "#/$defs/Series"
       },
@@ -178,6 +214,57 @@
       },
       "Point": {
         "$ref": "#/$defs/Point"
+      },
+      "Text": {
+        "$ref": "#/$defs/Text"
+      },
+      "BoldText": {
+        "$ref": "#/$defs/BoldText"
+      },
+      "IconText": {
+        "$ref": "#/$defs/IconText"
+      },
+      "ImageText": {
+        "$ref": "#/$defs/ImageText"
+      },
+      "ImageTextLarge": {
+        "$ref": "#/$defs/ImageTextLarge"
+      },
+      "MetricIndicatorInline": {
+        "$ref": "#/$defs/MetricIndicatorInline"
+      },
+      "MetricIndicatorWithStrikethrough": {
+        "$ref": "#/$defs/MetricIndicatorWithStrikethrough"
+      },
+      "SnippetCardBlock": {
+        "$ref": "#/$defs/SnippetCardBlock"
+      },
+      "SnippetCardItem": {
+        "$ref": "#/$defs/SnippetCardItem"
+      },
+      "OverviewCardBlock": {
+        "$ref": "#/$defs/OverviewCardBlock"
+      },
+      "OverviewCardItem": {
+        "$ref": "#/$defs/OverviewCardItem"
+      },
+      "ContextCardBlock": {
+        "$ref": "#/$defs/ContextCardBlock"
+      },
+      "ContextCardItem": {
+        "$ref": "#/$defs/ContextCardItem"
+      },
+      "CompositeCardBlock": {
+        "$ref": "#/$defs/CompositeCardBlock"
+      },
+      "CompositeCardItem": {
+        "$ref": "#/$defs/CompositeCardItem"
+      },
+      "VisualCardBlock": {
+        "$ref": "#/$defs/VisualCardBlock"
+      },
+      "VisualCardItem": {
+        "$ref": "#/$defs/VisualCardItem"
       }
     },
     "$defs": {
@@ -208,6 +295,12 @@
                 },
                 {
                   "$ref": "#/$defs/Separator"
+                },
+                {
+                  "$ref": "#/$defs/Carousel"
+                },
+                {
+                  "$ref": "#/$defs/SectionBlock"
                 },
                 {
                   "$ref": "#/$defs/CardHeader"
@@ -249,6 +342,9 @@
                   "$ref": "#/$defs/ImageBlock"
                 },
                 {
+                  "$ref": "#/$defs/ImageGallery"
+                },
+                {
                   "$ref": "#/$defs/Icon"
                 },
                 {
@@ -259,6 +355,9 @@
                 },
                 {
                   "$ref": "#/$defs/IconButton"
+                },
+                {
+                  "$ref": "#/$defs/FollowUpBlock"
                 },
                 {
                   "$ref": "#/$defs/Form"
@@ -294,10 +393,16 @@
                   "$ref": "#/$defs/Chips"
                 },
                 {
+                  "$ref": "#/$defs/OptionCards"
+                },
+                {
                   "$ref": "#/$defs/DatePicker"
                 },
                 {
                   "$ref": "#/$defs/Table"
+                },
+                {
+                  "$ref": "#/$defs/EditableTable"
                 },
                 {
                   "$ref": "#/$defs/EntityList"
@@ -322,6 +427,51 @@
                 },
                 {
                   "$ref": "#/$defs/ScatterChart"
+                },
+                {
+                  "$ref": "#/$defs/RadarChart"
+                },
+                {
+                  "$ref": "#/$defs/RadialChart"
+                },
+                {
+                  "$ref": "#/$defs/SingleStackedBarChart"
+                },
+                {
+                  "$ref": "#/$defs/Text"
+                },
+                {
+                  "$ref": "#/$defs/BoldText"
+                },
+                {
+                  "$ref": "#/$defs/IconText"
+                },
+                {
+                  "$ref": "#/$defs/ImageText"
+                },
+                {
+                  "$ref": "#/$defs/ImageTextLarge"
+                },
+                {
+                  "$ref": "#/$defs/MetricIndicatorInline"
+                },
+                {
+                  "$ref": "#/$defs/MetricIndicatorWithStrikethrough"
+                },
+                {
+                  "$ref": "#/$defs/SnippetCardBlock"
+                },
+                {
+                  "$ref": "#/$defs/OverviewCardBlock"
+                },
+                {
+                  "$ref": "#/$defs/ContextCardBlock"
+                },
+                {
+                  "$ref": "#/$defs/CompositeCardBlock"
+                },
+                {
+                  "$ref": "#/$defs/VisualCardBlock"
                 }
               ]
             }
@@ -404,6 +554,12 @@
                   "$ref": "#/$defs/Separator"
                 },
                 {
+                  "$ref": "#/$defs/Carousel"
+                },
+                {
+                  "$ref": "#/$defs/SectionBlock"
+                },
+                {
                   "$ref": "#/$defs/CardHeader"
                 },
                 {
@@ -443,6 +599,9 @@
                   "$ref": "#/$defs/ImageBlock"
                 },
                 {
+                  "$ref": "#/$defs/ImageGallery"
+                },
+                {
                   "$ref": "#/$defs/Icon"
                 },
                 {
@@ -453,6 +612,9 @@
                 },
                 {
                   "$ref": "#/$defs/IconButton"
+                },
+                {
+                  "$ref": "#/$defs/FollowUpBlock"
                 },
                 {
                   "$ref": "#/$defs/Form"
@@ -488,10 +650,16 @@
                   "$ref": "#/$defs/Chips"
                 },
                 {
+                  "$ref": "#/$defs/OptionCards"
+                },
+                {
                   "$ref": "#/$defs/DatePicker"
                 },
                 {
                   "$ref": "#/$defs/Table"
+                },
+                {
+                  "$ref": "#/$defs/EditableTable"
                 },
                 {
                   "$ref": "#/$defs/EntityList"
@@ -516,6 +684,51 @@
                 },
                 {
                   "$ref": "#/$defs/ScatterChart"
+                },
+                {
+                  "$ref": "#/$defs/RadarChart"
+                },
+                {
+                  "$ref": "#/$defs/RadialChart"
+                },
+                {
+                  "$ref": "#/$defs/SingleStackedBarChart"
+                },
+                {
+                  "$ref": "#/$defs/Text"
+                },
+                {
+                  "$ref": "#/$defs/BoldText"
+                },
+                {
+                  "$ref": "#/$defs/IconText"
+                },
+                {
+                  "$ref": "#/$defs/ImageText"
+                },
+                {
+                  "$ref": "#/$defs/ImageTextLarge"
+                },
+                {
+                  "$ref": "#/$defs/MetricIndicatorInline"
+                },
+                {
+                  "$ref": "#/$defs/MetricIndicatorWithStrikethrough"
+                },
+                {
+                  "$ref": "#/$defs/SnippetCardBlock"
+                },
+                {
+                  "$ref": "#/$defs/OverviewCardBlock"
+                },
+                {
+                  "$ref": "#/$defs/ContextCardBlock"
+                },
+                {
+                  "$ref": "#/$defs/CompositeCardBlock"
+                },
+                {
+                  "$ref": "#/$defs/VisualCardBlock"
                 }
               ]
             }
@@ -627,6 +840,12 @@
                   "$ref": "#/$defs/Separator"
                 },
                 {
+                  "$ref": "#/$defs/Carousel"
+                },
+                {
+                  "$ref": "#/$defs/SectionBlock"
+                },
+                {
                   "$ref": "#/$defs/CardHeader"
                 },
                 {
@@ -666,6 +885,9 @@
                   "$ref": "#/$defs/ImageBlock"
                 },
                 {
+                  "$ref": "#/$defs/ImageGallery"
+                },
+                {
                   "$ref": "#/$defs/Icon"
                 },
                 {
@@ -676,6 +898,9 @@
                 },
                 {
                   "$ref": "#/$defs/IconButton"
+                },
+                {
+                  "$ref": "#/$defs/FollowUpBlock"
                 },
                 {
                   "$ref": "#/$defs/Form"
@@ -711,10 +936,16 @@
                   "$ref": "#/$defs/Chips"
                 },
                 {
+                  "$ref": "#/$defs/OptionCards"
+                },
+                {
                   "$ref": "#/$defs/DatePicker"
                 },
                 {
                   "$ref": "#/$defs/Table"
+                },
+                {
+                  "$ref": "#/$defs/EditableTable"
                 },
                 {
                   "$ref": "#/$defs/EntityList"
@@ -739,6 +970,51 @@
                 },
                 {
                   "$ref": "#/$defs/ScatterChart"
+                },
+                {
+                  "$ref": "#/$defs/RadarChart"
+                },
+                {
+                  "$ref": "#/$defs/RadialChart"
+                },
+                {
+                  "$ref": "#/$defs/SingleStackedBarChart"
+                },
+                {
+                  "$ref": "#/$defs/Text"
+                },
+                {
+                  "$ref": "#/$defs/BoldText"
+                },
+                {
+                  "$ref": "#/$defs/IconText"
+                },
+                {
+                  "$ref": "#/$defs/ImageText"
+                },
+                {
+                  "$ref": "#/$defs/ImageTextLarge"
+                },
+                {
+                  "$ref": "#/$defs/MetricIndicatorInline"
+                },
+                {
+                  "$ref": "#/$defs/MetricIndicatorWithStrikethrough"
+                },
+                {
+                  "$ref": "#/$defs/SnippetCardBlock"
+                },
+                {
+                  "$ref": "#/$defs/OverviewCardBlock"
+                },
+                {
+                  "$ref": "#/$defs/ContextCardBlock"
+                },
+                {
+                  "$ref": "#/$defs/CompositeCardBlock"
+                },
+                {
+                  "$ref": "#/$defs/VisualCardBlock"
                 }
               ]
             }
@@ -801,6 +1077,12 @@
                   "$ref": "#/$defs/Separator"
                 },
                 {
+                  "$ref": "#/$defs/Carousel"
+                },
+                {
+                  "$ref": "#/$defs/SectionBlock"
+                },
+                {
                   "$ref": "#/$defs/CardHeader"
                 },
                 {
@@ -840,6 +1122,9 @@
                   "$ref": "#/$defs/ImageBlock"
                 },
                 {
+                  "$ref": "#/$defs/ImageGallery"
+                },
+                {
                   "$ref": "#/$defs/Icon"
                 },
                 {
@@ -850,6 +1135,9 @@
                 },
                 {
                   "$ref": "#/$defs/IconButton"
+                },
+                {
+                  "$ref": "#/$defs/FollowUpBlock"
                 },
                 {
                   "$ref": "#/$defs/Form"
@@ -885,10 +1173,16 @@
                   "$ref": "#/$defs/Chips"
                 },
                 {
+                  "$ref": "#/$defs/OptionCards"
+                },
+                {
                   "$ref": "#/$defs/DatePicker"
                 },
                 {
                   "$ref": "#/$defs/Table"
+                },
+                {
+                  "$ref": "#/$defs/EditableTable"
                 },
                 {
                   "$ref": "#/$defs/EntityList"
@@ -913,6 +1207,51 @@
                 },
                 {
                   "$ref": "#/$defs/ScatterChart"
+                },
+                {
+                  "$ref": "#/$defs/RadarChart"
+                },
+                {
+                  "$ref": "#/$defs/RadialChart"
+                },
+                {
+                  "$ref": "#/$defs/SingleStackedBarChart"
+                },
+                {
+                  "$ref": "#/$defs/Text"
+                },
+                {
+                  "$ref": "#/$defs/BoldText"
+                },
+                {
+                  "$ref": "#/$defs/IconText"
+                },
+                {
+                  "$ref": "#/$defs/ImageText"
+                },
+                {
+                  "$ref": "#/$defs/ImageTextLarge"
+                },
+                {
+                  "$ref": "#/$defs/MetricIndicatorInline"
+                },
+                {
+                  "$ref": "#/$defs/MetricIndicatorWithStrikethrough"
+                },
+                {
+                  "$ref": "#/$defs/SnippetCardBlock"
+                },
+                {
+                  "$ref": "#/$defs/OverviewCardBlock"
+                },
+                {
+                  "$ref": "#/$defs/ContextCardBlock"
+                },
+                {
+                  "$ref": "#/$defs/CompositeCardBlock"
+                },
+                {
+                  "$ref": "#/$defs/VisualCardBlock"
                 }
               ]
             }
@@ -991,6 +1330,12 @@
                   "$ref": "#/$defs/Separator"
                 },
                 {
+                  "$ref": "#/$defs/Carousel"
+                },
+                {
+                  "$ref": "#/$defs/SectionBlock"
+                },
+                {
                   "$ref": "#/$defs/CardHeader"
                 },
                 {
@@ -1030,6 +1375,9 @@
                   "$ref": "#/$defs/ImageBlock"
                 },
                 {
+                  "$ref": "#/$defs/ImageGallery"
+                },
+                {
                   "$ref": "#/$defs/Icon"
                 },
                 {
@@ -1040,6 +1388,9 @@
                 },
                 {
                   "$ref": "#/$defs/IconButton"
+                },
+                {
+                  "$ref": "#/$defs/FollowUpBlock"
                 },
                 {
                   "$ref": "#/$defs/Form"
@@ -1075,10 +1426,16 @@
                   "$ref": "#/$defs/Chips"
                 },
                 {
+                  "$ref": "#/$defs/OptionCards"
+                },
+                {
                   "$ref": "#/$defs/DatePicker"
                 },
                 {
                   "$ref": "#/$defs/Table"
+                },
+                {
+                  "$ref": "#/$defs/EditableTable"
                 },
                 {
                   "$ref": "#/$defs/EntityList"
@@ -1103,6 +1460,51 @@
                 },
                 {
                   "$ref": "#/$defs/ScatterChart"
+                },
+                {
+                  "$ref": "#/$defs/RadarChart"
+                },
+                {
+                  "$ref": "#/$defs/RadialChart"
+                },
+                {
+                  "$ref": "#/$defs/SingleStackedBarChart"
+                },
+                {
+                  "$ref": "#/$defs/Text"
+                },
+                {
+                  "$ref": "#/$defs/BoldText"
+                },
+                {
+                  "$ref": "#/$defs/IconText"
+                },
+                {
+                  "$ref": "#/$defs/ImageText"
+                },
+                {
+                  "$ref": "#/$defs/ImageTextLarge"
+                },
+                {
+                  "$ref": "#/$defs/MetricIndicatorInline"
+                },
+                {
+                  "$ref": "#/$defs/MetricIndicatorWithStrikethrough"
+                },
+                {
+                  "$ref": "#/$defs/SnippetCardBlock"
+                },
+                {
+                  "$ref": "#/$defs/OverviewCardBlock"
+                },
+                {
+                  "$ref": "#/$defs/ContextCardBlock"
+                },
+                {
+                  "$ref": "#/$defs/CompositeCardBlock"
+                },
+                {
+                  "$ref": "#/$defs/VisualCardBlock"
                 }
               ]
             }
@@ -1137,6 +1539,471 @@
           }
         },
         "description": "Hairline horizontal or vertical divider between sections."
+      },
+      "Carousel": {
+        "type": "object",
+        "properties": {
+          "children": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Stack"
+                  },
+                  {
+                    "$ref": "#/$defs/Card"
+                  },
+                  {
+                    "$ref": "#/$defs/Tabs"
+                  },
+                  {
+                    "$ref": "#/$defs/Accordion"
+                  },
+                  {
+                    "$ref": "#/$defs/Steps"
+                  },
+                  {
+                    "$ref": "#/$defs/Modal"
+                  },
+                  {
+                    "$ref": "#/$defs/Separator"
+                  },
+                  {
+                    "$ref": "#/$defs/Carousel"
+                  },
+                  {
+                    "$ref": "#/$defs/SectionBlock"
+                  },
+                  {
+                    "$ref": "#/$defs/CardHeader"
+                  },
+                  {
+                    "$ref": "#/$defs/InlineHeader"
+                  },
+                  {
+                    "$ref": "#/$defs/TextContent"
+                  },
+                  {
+                    "$ref": "#/$defs/MarkDownRenderer"
+                  },
+                  {
+                    "$ref": "#/$defs/Callout"
+                  },
+                  {
+                    "$ref": "#/$defs/TextCallout"
+                  },
+                  {
+                    "$ref": "#/$defs/CodeBlock"
+                  },
+                  {
+                    "$ref": "#/$defs/Tag"
+                  },
+                  {
+                    "$ref": "#/$defs/Badge"
+                  },
+                  {
+                    "$ref": "#/$defs/TagBlock"
+                  },
+                  {
+                    "$ref": "#/$defs/Metric"
+                  },
+                  {
+                    "$ref": "#/$defs/Image"
+                  },
+                  {
+                    "$ref": "#/$defs/ImageBlock"
+                  },
+                  {
+                    "$ref": "#/$defs/ImageGallery"
+                  },
+                  {
+                    "$ref": "#/$defs/Icon"
+                  },
+                  {
+                    "$ref": "#/$defs/Button"
+                  },
+                  {
+                    "$ref": "#/$defs/Buttons"
+                  },
+                  {
+                    "$ref": "#/$defs/IconButton"
+                  },
+                  {
+                    "$ref": "#/$defs/FollowUpBlock"
+                  },
+                  {
+                    "$ref": "#/$defs/Form"
+                  },
+                  {
+                    "$ref": "#/$defs/FormControl"
+                  },
+                  {
+                    "$ref": "#/$defs/Label"
+                  },
+                  {
+                    "$ref": "#/$defs/Input"
+                  },
+                  {
+                    "$ref": "#/$defs/TextArea"
+                  },
+                  {
+                    "$ref": "#/$defs/Select"
+                  },
+                  {
+                    "$ref": "#/$defs/Slider"
+                  },
+                  {
+                    "$ref": "#/$defs/CheckBoxGroup"
+                  },
+                  {
+                    "$ref": "#/$defs/RadioGroup"
+                  },
+                  {
+                    "$ref": "#/$defs/SwitchGroup"
+                  },
+                  {
+                    "$ref": "#/$defs/Chips"
+                  },
+                  {
+                    "$ref": "#/$defs/OptionCards"
+                  },
+                  {
+                    "$ref": "#/$defs/DatePicker"
+                  },
+                  {
+                    "$ref": "#/$defs/Table"
+                  },
+                  {
+                    "$ref": "#/$defs/EditableTable"
+                  },
+                  {
+                    "$ref": "#/$defs/EntityList"
+                  },
+                  {
+                    "$ref": "#/$defs/ListBlock"
+                  },
+                  {
+                    "$ref": "#/$defs/BarChart"
+                  },
+                  {
+                    "$ref": "#/$defs/HorizontalBarChart"
+                  },
+                  {
+                    "$ref": "#/$defs/LineChart"
+                  },
+                  {
+                    "$ref": "#/$defs/AreaChart"
+                  },
+                  {
+                    "$ref": "#/$defs/PieChart"
+                  },
+                  {
+                    "$ref": "#/$defs/ScatterChart"
+                  },
+                  {
+                    "$ref": "#/$defs/RadarChart"
+                  },
+                  {
+                    "$ref": "#/$defs/RadialChart"
+                  },
+                  {
+                    "$ref": "#/$defs/SingleStackedBarChart"
+                  },
+                  {
+                    "$ref": "#/$defs/Text"
+                  },
+                  {
+                    "$ref": "#/$defs/BoldText"
+                  },
+                  {
+                    "$ref": "#/$defs/IconText"
+                  },
+                  {
+                    "$ref": "#/$defs/ImageText"
+                  },
+                  {
+                    "$ref": "#/$defs/ImageTextLarge"
+                  },
+                  {
+                    "$ref": "#/$defs/MetricIndicatorInline"
+                  },
+                  {
+                    "$ref": "#/$defs/MetricIndicatorWithStrikethrough"
+                  },
+                  {
+                    "$ref": "#/$defs/SnippetCardBlock"
+                  },
+                  {
+                    "$ref": "#/$defs/OverviewCardBlock"
+                  },
+                  {
+                    "$ref": "#/$defs/ContextCardBlock"
+                  },
+                  {
+                    "$ref": "#/$defs/CompositeCardBlock"
+                  },
+                  {
+                    "$ref": "#/$defs/VisualCardBlock"
+                  }
+                ]
+              }
+            }
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "card",
+              "sunk"
+            ]
+          }
+        },
+        "required": [
+          "children"
+        ],
+        "description": "Horizontal card slide viewer. Pass an array of slides where each slide is an array of components: Carousel([[t1, img1], [t2, img2]], \"card\")."
+      },
+      "SectionBlock": {
+        "type": "object",
+        "properties": {
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/SectionItem"
+            }
+          },
+          "isFoldable": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "sections"
+        ],
+        "description": "Multi-open foldable (or flat when isFoldable=false) section container of SectionItem entries."
+      },
+      "SectionItem": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "trigger": {
+            "type": "string"
+          },
+          "content": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Stack"
+                },
+                {
+                  "$ref": "#/$defs/Card"
+                },
+                {
+                  "$ref": "#/$defs/Tabs"
+                },
+                {
+                  "$ref": "#/$defs/Accordion"
+                },
+                {
+                  "$ref": "#/$defs/Steps"
+                },
+                {
+                  "$ref": "#/$defs/Modal"
+                },
+                {
+                  "$ref": "#/$defs/Separator"
+                },
+                {
+                  "$ref": "#/$defs/Carousel"
+                },
+                {
+                  "$ref": "#/$defs/SectionBlock"
+                },
+                {
+                  "$ref": "#/$defs/CardHeader"
+                },
+                {
+                  "$ref": "#/$defs/InlineHeader"
+                },
+                {
+                  "$ref": "#/$defs/TextContent"
+                },
+                {
+                  "$ref": "#/$defs/MarkDownRenderer"
+                },
+                {
+                  "$ref": "#/$defs/Callout"
+                },
+                {
+                  "$ref": "#/$defs/TextCallout"
+                },
+                {
+                  "$ref": "#/$defs/CodeBlock"
+                },
+                {
+                  "$ref": "#/$defs/Tag"
+                },
+                {
+                  "$ref": "#/$defs/Badge"
+                },
+                {
+                  "$ref": "#/$defs/TagBlock"
+                },
+                {
+                  "$ref": "#/$defs/Metric"
+                },
+                {
+                  "$ref": "#/$defs/Image"
+                },
+                {
+                  "$ref": "#/$defs/ImageBlock"
+                },
+                {
+                  "$ref": "#/$defs/ImageGallery"
+                },
+                {
+                  "$ref": "#/$defs/Icon"
+                },
+                {
+                  "$ref": "#/$defs/Button"
+                },
+                {
+                  "$ref": "#/$defs/Buttons"
+                },
+                {
+                  "$ref": "#/$defs/IconButton"
+                },
+                {
+                  "$ref": "#/$defs/FollowUpBlock"
+                },
+                {
+                  "$ref": "#/$defs/Form"
+                },
+                {
+                  "$ref": "#/$defs/FormControl"
+                },
+                {
+                  "$ref": "#/$defs/Label"
+                },
+                {
+                  "$ref": "#/$defs/Input"
+                },
+                {
+                  "$ref": "#/$defs/TextArea"
+                },
+                {
+                  "$ref": "#/$defs/Select"
+                },
+                {
+                  "$ref": "#/$defs/Slider"
+                },
+                {
+                  "$ref": "#/$defs/CheckBoxGroup"
+                },
+                {
+                  "$ref": "#/$defs/RadioGroup"
+                },
+                {
+                  "$ref": "#/$defs/SwitchGroup"
+                },
+                {
+                  "$ref": "#/$defs/Chips"
+                },
+                {
+                  "$ref": "#/$defs/OptionCards"
+                },
+                {
+                  "$ref": "#/$defs/DatePicker"
+                },
+                {
+                  "$ref": "#/$defs/Table"
+                },
+                {
+                  "$ref": "#/$defs/EditableTable"
+                },
+                {
+                  "$ref": "#/$defs/EntityList"
+                },
+                {
+                  "$ref": "#/$defs/ListBlock"
+                },
+                {
+                  "$ref": "#/$defs/BarChart"
+                },
+                {
+                  "$ref": "#/$defs/HorizontalBarChart"
+                },
+                {
+                  "$ref": "#/$defs/LineChart"
+                },
+                {
+                  "$ref": "#/$defs/AreaChart"
+                },
+                {
+                  "$ref": "#/$defs/PieChart"
+                },
+                {
+                  "$ref": "#/$defs/ScatterChart"
+                },
+                {
+                  "$ref": "#/$defs/RadarChart"
+                },
+                {
+                  "$ref": "#/$defs/RadialChart"
+                },
+                {
+                  "$ref": "#/$defs/SingleStackedBarChart"
+                },
+                {
+                  "$ref": "#/$defs/Text"
+                },
+                {
+                  "$ref": "#/$defs/BoldText"
+                },
+                {
+                  "$ref": "#/$defs/IconText"
+                },
+                {
+                  "$ref": "#/$defs/ImageText"
+                },
+                {
+                  "$ref": "#/$defs/ImageTextLarge"
+                },
+                {
+                  "$ref": "#/$defs/MetricIndicatorInline"
+                },
+                {
+                  "$ref": "#/$defs/MetricIndicatorWithStrikethrough"
+                },
+                {
+                  "$ref": "#/$defs/SnippetCardBlock"
+                },
+                {
+                  "$ref": "#/$defs/OverviewCardBlock"
+                },
+                {
+                  "$ref": "#/$defs/ContextCardBlock"
+                },
+                {
+                  "$ref": "#/$defs/CompositeCardBlock"
+                },
+                {
+                  "$ref": "#/$defs/VisualCardBlock"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "value",
+          "trigger",
+          "content"
+        ],
+        "description": "One collapsible or flat section inside SectionBlock: unique value id, trigger heading, and content component array."
       },
       "CardHeader": {
         "type": "object",
@@ -1453,6 +2320,35 @@
         ],
         "description": "Framed image block with URL/res:// source first and optional alt caption second."
       },
+      "ImageGallery": {
+        "type": "object",
+        "properties": {
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "src": {
+                  "type": "string"
+                },
+                "alt": {
+                  "type": "string"
+                },
+                "details": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "src"
+              ]
+            }
+          }
+        },
+        "required": [
+          "images"
+        ],
+        "description": "Responsive 2-3 column gallery grid of framed images ({ src, alt?, details? }) with expandable inline lightbox preview."
+      },
       "Icon": {
         "type": "object",
         "properties": {
@@ -1579,6 +2475,33 @@
         ],
         "description": "Square or circular icon-only button with accessible name/tooltip and action."
       },
+      "FollowUpBlock": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/FollowUpItem"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "description": "Wrapping row of clickable pill follow-up suggestions placed at the end of a response."
+      },
+      "FollowUpItem": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "description": "Single clickable follow-up suggestion inside FollowUpBlock — sends text as user action."
+      },
       "Form": {
         "type": "object",
         "properties": {
@@ -1646,6 +2569,9 @@
               },
               {
                 "$ref": "#/$defs/Chips"
+              },
+              {
+                "$ref": "#/$defs/OptionCards"
               }
             ]
           },
@@ -2271,6 +3197,123 @@
         ],
         "description": "One selectable chip inside Chips."
       },
+      "OptionCards": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "single",
+              "multiple"
+            ],
+            "default": "single"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/OptionCard"
+            },
+            "default": []
+          },
+          "rules": {
+            "type": "object",
+            "properties": {
+              "required": {
+                "type": "boolean"
+              },
+              "email": {
+                "type": "boolean"
+              },
+              "url": {
+                "type": "boolean"
+              },
+              "numeric": {
+                "type": "boolean"
+              },
+              "min": {
+                "type": "number"
+              },
+              "max": {
+                "type": "number"
+              },
+              "minLength": {
+                "type": "number"
+              },
+              "maxLength": {
+                "type": "number"
+              },
+              "pattern": {
+                "type": "string"
+              }
+            }
+          },
+          "defaultValue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "description": "Responsive grid of selectable visual OptionCard cards (\"single\" | \"multiple\") with form validation and reactive $value support."
+      },
+      "OptionCard": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "subtitle": {
+            "type": "string"
+          },
+          "topContent": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Icon"
+              },
+              {
+                "$ref": "#/$defs/Image"
+              }
+            ]
+          },
+          "disabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "value",
+          "title"
+        ],
+        "description": "One selectable visual card inside OptionCards with value, title, optional subtitle, and optional Icon or Image topContent."
+      },
       "DatePicker": {
         "type": "object",
         "properties": {
@@ -2361,6 +3404,96 @@
           "data"
         ],
         "description": "Table column with header label, row data array (scalars or components via @Each), and optional type hint."
+      },
+      "EditableTable": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "default": ""
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "text",
+                    "number",
+                    "date-single",
+                    "select",
+                    "url"
+                  ]
+                },
+                "key": {
+                  "type": "string",
+                  "default": "default"
+                },
+                "header": {
+                  "type": "string",
+                  "default": ""
+                },
+                "width": {
+                  "type": "number"
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "label"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "type"
+              ]
+            },
+            "default": []
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "values": {
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "values"
+              ]
+            },
+            "default": []
+          }
+        },
+        "description": "Spreadsheet-like inline editable grid (text, number, date-single, select, url columns) with dirty cell counter, Reset, and Save Changes submission."
       },
       "EntityList": {
         "type": "object",
@@ -2752,6 +3885,99 @@
         ],
         "description": "X/Y scatter & bubble chart with optional Z bubble sizing."
       },
+      "RadarChart": {
+        "type": "object",
+        "properties": {
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Series"
+            }
+          },
+          "height": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "labels",
+          "series"
+        ],
+        "description": "Spider/web radar chart comparing multiple variables across one or more Series."
+      },
+      "RadialChart": {
+        "type": "object",
+        "properties": {
+          "labels": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Slice"
+                }
+              }
+            ]
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "height": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "labels"
+        ],
+        "description": "Concentric radial bar chart; pass plucked arrays RadialChart(labels, values) or Slice items."
+      },
+      "SingleStackedBarChart": {
+        "type": "object",
+        "properties": {
+          "labels": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Slice"
+                }
+              }
+            ]
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "height": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "labels"
+        ],
+        "description": "Single horizontal stacked proportion bar with legend; pass plucked arrays SingleStackedBarChart(labels, values) or Slice items."
+      },
       "Series": {
         "type": "object",
         "properties": {
@@ -2825,6 +4051,697 @@
         ],
         "description": "Data point with x, y coordinates and optional z bubble radius value."
       },
+      "Text": {
+        "type": "object",
+        "properties": {
+          "variant": {
+            "type": "string",
+            "enum": [
+              "text",
+              "number"
+            ],
+            "default": "text"
+          },
+          "value": {
+            "type": "string"
+          },
+          "subtext": {
+            "type": "string"
+          },
+          "subtextVariant": {
+            "type": "string",
+            "enum": [
+              "text",
+              "number",
+              "metric"
+            ],
+            "default": "text"
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "xs",
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "sm"
+          }
+        },
+        "required": [
+          "value"
+        ],
+        "description": "Inline plain text line with optional subtext. variant='number' uses tabular styling; subtextVariant='metric' colors +/- deltas green/red."
+      },
+      "BoldText": {
+        "type": "object",
+        "properties": {
+          "variant": {
+            "type": "string",
+            "enum": [
+              "text",
+              "number"
+            ],
+            "default": "text"
+          },
+          "value": {
+            "type": "string"
+          },
+          "subtext": {
+            "type": "string"
+          },
+          "subtextVariant": {
+            "type": "string",
+            "enum": [
+              "text",
+              "number",
+              "metric"
+            ],
+            "default": "text"
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "xs",
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "sm"
+          }
+        },
+        "required": [
+          "value"
+        ],
+        "description": "Inline bold text line with optional subtext. variant='number' uses tabular styling; subtextVariant='metric' colors +/- deltas green/red."
+      },
+      "IconText": {
+        "type": "object",
+        "properties": {
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/Icon"
+              }
+            ]
+          },
+          "iconVariant": {
+            "type": "string",
+            "enum": [
+              "neutral",
+              "info",
+              "success",
+              "warning",
+              "danger",
+              "inverted",
+              "filled",
+              "soft"
+            ],
+            "default": "neutral"
+          },
+          "iconSize": {
+            "type": "string",
+            "enum": [
+              "xs",
+              "s",
+              "m",
+              "l",
+              "xl",
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "m"
+          },
+          "title": {
+            "type": "string"
+          },
+          "subtitle": {
+            "type": "string"
+          },
+          "bold": {
+            "type": "boolean",
+            "default": false
+          },
+          "layout": {
+            "type": "string",
+            "enum": [
+              "horizontal",
+              "vertical"
+            ],
+            "default": "horizontal"
+          }
+        },
+        "required": [
+          "icon",
+          "title"
+        ],
+        "description": "Icon badge with title and optional subtitle in horizontal or vertical layout."
+      },
+      "ImageText": {
+        "type": "object",
+        "properties": {
+          "src": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "subtitle": {
+            "type": "string"
+          },
+          "bold": {
+            "type": "boolean",
+            "default": false
+          },
+          "layout": {
+            "type": "string",
+            "enum": [
+              "horizontal",
+              "vertical"
+            ],
+            "default": "horizontal"
+          },
+          "imageSize": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "src",
+          "title"
+        ],
+        "description": "Small square thumbnail/avatar with title and optional subtitle."
+      },
+      "ImageTextLarge": {
+        "type": "object",
+        "properties": {
+          "src": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "subtitle": {
+            "type": "string"
+          },
+          "bold": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "src",
+          "title"
+        ],
+        "description": "Full-width banner image above a bold title and optional subtitle."
+      },
+      "MetricIndicatorInline": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "subtext": {
+            "type": "string"
+          },
+          "trend": {
+            "type": "object",
+            "properties": {
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "up",
+                  "down"
+                ]
+              },
+              "value": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "direction",
+              "value"
+            ]
+          }
+        },
+        "required": [
+          "value"
+        ],
+        "description": "Headline metric value with optional +/- percentage trend pill and inline subtext."
+      },
+      "MetricIndicatorWithStrikethrough": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "subtext": {
+            "type": "string"
+          },
+          "previousValue": {
+            "type": "string"
+          },
+          "trend": {
+            "type": "object",
+            "properties": {
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "up",
+                  "down"
+                ]
+              },
+              "value": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "direction",
+              "value"
+            ]
+          }
+        },
+        "required": [
+          "value"
+        ],
+        "description": "Headline metric value with optional struck-through previousValue, +/- trend pill, and subtext below."
+      },
+      "SnippetCardBlock": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/SnippetCardItem"
+            }
+          },
+          "layout": {
+            "type": "string",
+            "enum": [
+              "grid"
+            ],
+            "default": "grid"
+          },
+          "responsive": {
+            "type": "boolean",
+            "default": true
+          },
+          "action": {
+            "$ref": "#/$defs/ActionExpression"
+          },
+          "gap": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "description": "Responsive 2-per-row grid of compact label/value SnippetCardItem cards; optional block action makes every card clickable."
+      },
+      "SnippetCardItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "lhs": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/IconText"
+              },
+              {
+                "$ref": "#/$defs/ImageText"
+              }
+            ]
+          },
+          "rhs": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Text"
+              },
+              {
+                "$ref": "#/$defs/BoldText"
+              }
+            ]
+          }
+        },
+        "required": [
+          "lhs"
+        ],
+        "description": "One compact row card inside SnippetCardBlock: lhs (IconText | ImageText) and optional rhs (Text | BoldText)."
+      },
+      "OverviewCardBlock": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/OverviewCardItem"
+            }
+          },
+          "layout": {
+            "type": "string",
+            "enum": [
+              "grid",
+              "carousel"
+            ],
+            "default": "grid"
+          },
+          "responsive": {
+            "type": "boolean",
+            "default": true
+          },
+          "action": {
+            "$ref": "#/$defs/ActionExpression"
+          },
+          "gap": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "description": "Grid or carousel of KPI OverviewCardItem cards (heading on top, MetricIndicatorInline below); optional action makes cards clickable."
+      },
+      "OverviewCardItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "top": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/IconText"
+              },
+              {
+                "$ref": "#/$defs/ImageText"
+              },
+              {
+                "$ref": "#/$defs/Text"
+              }
+            ]
+          },
+          "bottom": {
+            "$ref": "#/$defs/MetricIndicatorInline"
+          }
+        },
+        "required": [
+          "top"
+        ],
+        "description": "One KPI card inside OverviewCardBlock: top (IconText | ImageText | Text) and optional bottom MetricIndicatorInline."
+      },
+      "ContextCardBlock": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/ContextCardItem"
+            }
+          },
+          "layout": {
+            "type": "string",
+            "enum": [
+              "grid",
+              "carousel"
+            ],
+            "default": "grid"
+          },
+          "responsive": {
+            "type": "boolean",
+            "default": true
+          },
+          "action": {
+            "$ref": "#/$defs/ActionExpression"
+          },
+          "gap": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "description": "Grid or carousel of summary ContextCardItem cards with title/Tag, markdown body, and optional gray tint or background image."
+      },
+      "ContextCardItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/Tag"
+              }
+            ]
+          },
+          "body": {
+            "type": "string"
+          },
+          "bgColor": {
+            "type": "string",
+            "enum": [
+              "gray"
+            ]
+          },
+          "bgImageSrc": {
+            "type": "string"
+          },
+          "bgImageAlt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "description": "One summary card inside ContextCardBlock: title (string or Tag), optional markdown body, optional bgColor ('gray') or bgImageSrc."
+      },
+      "CompositeCardBlock": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/CompositeCardItem"
+            }
+          },
+          "layout": {
+            "type": "string",
+            "enum": [
+              "grid",
+              "carousel"
+            ],
+            "default": "grid"
+          },
+          "responsive": {
+            "type": "boolean",
+            "default": true
+          },
+          "action": {
+            "$ref": "#/$defs/ActionExpression"
+          },
+          "gap": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "description": "Two-per-row grid or carousel of rich CompositeCardItem cards with header, stacked body content, and optional price/button footer."
+      },
+      "CompositeCardItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "header": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/IconText"
+              },
+              {
+                "$ref": "#/$defs/ImageText"
+              },
+              {
+                "$ref": "#/$defs/ImageTextLarge"
+              },
+              {
+                "$ref": "#/$defs/Text"
+              },
+              {
+                "$ref": "#/$defs/Image"
+              }
+            ]
+          },
+          "body": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Text"
+                },
+                {
+                  "$ref": "#/$defs/BoldText"
+                },
+                {
+                  "$ref": "#/$defs/MetricIndicatorInline"
+                },
+                {
+                  "$ref": "#/$defs/IconText"
+                },
+                {
+                  "$ref": "#/$defs/Image"
+                },
+                {
+                  "$ref": "#/$defs/AreaChart"
+                },
+                {
+                  "$ref": "#/$defs/BarChart"
+                },
+                {
+                  "$ref": "#/$defs/LineChart"
+                },
+                {
+                  "$ref": "#/$defs/ListBlock"
+                },
+                {
+                  "$ref": "#/$defs/TagBlock"
+                },
+                {
+                  "$ref": "#/$defs/EntityList"
+                }
+              ]
+            },
+            "default": []
+          },
+          "footer": {
+            "type": "object",
+            "properties": {
+              "price": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/BoldText"
+                  },
+                  {
+                    "$ref": "#/$defs/MetricIndicatorWithStrikethrough"
+                  }
+                ]
+              },
+              "button": {
+                "$ref": "#/$defs/Button"
+              }
+            }
+          }
+        },
+        "description": "One rich card inside CompositeCardBlock: optional header, stacked body array (text, metrics, charts, lists, tags), and optional { price?, button? } footer."
+      },
+      "VisualCardBlock": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/VisualCardItem"
+            }
+          },
+          "layout": {
+            "type": "string",
+            "enum": [
+              "grid",
+              "carousel"
+            ],
+            "default": "grid"
+          },
+          "responsive": {
+            "type": "boolean",
+            "default": true
+          },
+          "action": {
+            "$ref": "#/$defs/ActionExpression"
+          },
+          "gap": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "description": "Grid or carousel of photo-first VisualCardItem cards with cover image, optional Tag overlay, and BoldText caption panel."
+      },
+      "VisualCardItem": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "$ref": "#/$defs/BoldText"
+          },
+          "id": {
+            "type": "string"
+          },
+          "bgImageSrc": {
+            "type": "string"
+          },
+          "tag": {
+            "$ref": "#/$defs/Tag"
+          },
+          "bgImageAlt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "description": "One photo-first card inside VisualCardBlock: BoldText body, optional id, bgImageSrc, Tag, and bgImageAlt."
+      },
       "ActionExpression": {
         "anyOf": [
           {
@@ -2878,11 +4795,11 @@
   },
   "components": {
     "Stack": {
-      "signature": "Stack(children: (Stack | Card | Tabs | Accordion | Steps | Modal | Separator | CardHeader | InlineHeader | TextContent | MarkDownRenderer | Callout | TextCallout | CodeBlock | Tag | Badge | TagBlock | Metric | Image | ImageBlock | Icon | Button | Buttons | IconButton | Form | FormControl | Label | Input | TextArea | Select | Slider | CheckBoxGroup | RadioGroup | SwitchGroup | Chips | DatePicker | Table | EntityList | ListBlock | BarChart | HorizontalBarChart | LineChart | AreaChart | PieChart | ScatterChart)[], direction?: \"column\" | \"row\", gap?: \"none\" | \"xs\" | \"s\" | \"m\" | \"l\" | \"xl\" | \"2xl\", align?: \"start\" | \"center\" | \"end\" | \"stretch\" | \"baseline\", justify?: \"start\" | \"center\" | \"end\" | \"between\" | \"around\" | \"evenly\", wrap?: boolean)",
+      "signature": "Stack(children: (Stack | Card | Tabs | Accordion | Steps | Modal | Separator | Carousel | SectionBlock | CardHeader | InlineHeader | TextContent | MarkDownRenderer | Callout | TextCallout | CodeBlock | Tag | Badge | TagBlock | Metric | Image | ImageBlock | ImageGallery | Icon | Button | Buttons | IconButton | FollowUpBlock | Form | FormControl | Label | Input | TextArea | Select | Slider | CheckBoxGroup | RadioGroup | SwitchGroup | Chips | OptionCards | DatePicker | Table | EditableTable | EntityList | ListBlock | BarChart | HorizontalBarChart | LineChart | AreaChart | PieChart | ScatterChart | RadarChart | RadialChart | SingleStackedBarChart | Text | BoldText | IconText | ImageText | ImageTextLarge | MetricIndicatorInline | MetricIndicatorWithStrikethrough | SnippetCardBlock | OverviewCardBlock | ContextCardBlock | CompositeCardBlock | VisualCardBlock)[], direction?: \"column\" | \"row\", gap?: \"none\" | \"xs\" | \"s\" | \"m\" | \"l\" | \"xl\" | \"2xl\", align?: \"start\" | \"center\" | \"end\" | \"stretch\" | \"baseline\", justify?: \"start\" | \"center\" | \"end\" | \"between\" | \"around\" | \"evenly\", wrap?: boolean)",
       "description": "Flex container. direction: \"column\" (default) | \"row\". gap: \"none\"|\"xs\"|\"s\"|\"m\"|\"l\"|\"xl\"|\"2xl\" (default \"m\"). Set wrap=true with direction=\"row\" for responsive wrapping grids."
     },
     "Card": {
-      "signature": "Card(children: (Stack | Card | Tabs | Accordion | Steps | Modal | Separator | CardHeader | InlineHeader | TextContent | MarkDownRenderer | Callout | TextCallout | CodeBlock | Tag | Badge | TagBlock | Metric | Image | ImageBlock | Icon | Button | Buttons | IconButton | Form | FormControl | Label | Input | TextArea | Select | Slider | CheckBoxGroup | RadioGroup | SwitchGroup | Chips | DatePicker | Table | EntityList | ListBlock | BarChart | HorizontalBarChart | LineChart | AreaChart | PieChart | ScatterChart)[], variant?: \"card\" | \"sunk\" | \"clear\", direction?: \"column\" | \"row\", gap?: \"none\" | \"xs\" | \"s\" | \"m\" | \"l\" | \"xl\" | \"2xl\", align?: \"start\" | \"center\" | \"end\" | \"stretch\" | \"baseline\", justify?: \"start\" | \"center\" | \"end\" | \"between\" | \"around\" | \"evenly\", wrap?: boolean)",
+      "signature": "Card(children: (Stack | Card | Tabs | Accordion | Steps | Modal | Separator | Carousel | SectionBlock | CardHeader | InlineHeader | TextContent | MarkDownRenderer | Callout | TextCallout | CodeBlock | Tag | Badge | TagBlock | Metric | Image | ImageBlock | ImageGallery | Icon | Button | Buttons | IconButton | FollowUpBlock | Form | FormControl | Label | Input | TextArea | Select | Slider | CheckBoxGroup | RadioGroup | SwitchGroup | Chips | OptionCards | DatePicker | Table | EditableTable | EntityList | ListBlock | BarChart | HorizontalBarChart | LineChart | AreaChart | PieChart | ScatterChart | RadarChart | RadialChart | SingleStackedBarChart | Text | BoldText | IconText | ImageText | ImageTextLarge | MetricIndicatorInline | MetricIndicatorWithStrikethrough | SnippetCardBlock | OverviewCardBlock | ContextCardBlock | CompositeCardBlock | VisualCardBlock)[], variant?: \"card\" | \"sunk\" | \"clear\", direction?: \"column\" | \"row\", gap?: \"none\" | \"xs\" | \"s\" | \"m\" | \"l\" | \"xl\" | \"2xl\", align?: \"start\" | \"center\" | \"end\" | \"stretch\" | \"baseline\", justify?: \"start\" | \"center\" | \"end\" | \"between\" | \"around\" | \"evenly\", wrap?: boolean)",
       "description": "Styled surface container. variant: \"card\" (default) | \"sunk\" | \"clear\". Accepts all Stack layout parameters and expands evenly inside row Stacks."
     },
     "Tabs": {
@@ -2890,7 +4807,7 @@
       "description": "Tabbed container switching between TabItem views."
     },
     "TabItem": {
-      "signature": "TabItem(value: string, trigger: string, content: (Stack | Card | Tabs | Accordion | Steps | Modal | Separator | CardHeader | InlineHeader | TextContent | MarkDownRenderer | Callout | TextCallout | CodeBlock | Tag | Badge | TagBlock | Metric | Image | ImageBlock | Icon | Button | Buttons | IconButton | Form | FormControl | Label | Input | TextArea | Select | Slider | CheckBoxGroup | RadioGroup | SwitchGroup | Chips | DatePicker | Table | EntityList | ListBlock | BarChart | HorizontalBarChart | LineChart | AreaChart | PieChart | ScatterChart)[])",
+      "signature": "TabItem(value: string, trigger: string, content: (Stack | Card | Tabs | Accordion | Steps | Modal | Separator | Carousel | SectionBlock | CardHeader | InlineHeader | TextContent | MarkDownRenderer | Callout | TextCallout | CodeBlock | Tag | Badge | TagBlock | Metric | Image | ImageBlock | ImageGallery | Icon | Button | Buttons | IconButton | FollowUpBlock | Form | FormControl | Label | Input | TextArea | Select | Slider | CheckBoxGroup | RadioGroup | SwitchGroup | Chips | OptionCards | DatePicker | Table | EditableTable | EntityList | ListBlock | BarChart | HorizontalBarChart | LineChart | AreaChart | PieChart | ScatterChart | RadarChart | RadialChart | SingleStackedBarChart | Text | BoldText | IconText | ImageText | ImageTextLarge | MetricIndicatorInline | MetricIndicatorWithStrikethrough | SnippetCardBlock | OverviewCardBlock | ContextCardBlock | CompositeCardBlock | VisualCardBlock)[])",
       "description": "Single tab inside Tabs: unique value id, trigger label, and content component array."
     },
     "Accordion": {
@@ -2898,7 +4815,7 @@
       "description": "Collapsible vertical panels of AccordionItem entries."
     },
     "AccordionItem": {
-      "signature": "AccordionItem(value: string, trigger: string, content: (Stack | Card | Tabs | Accordion | Steps | Modal | Separator | CardHeader | InlineHeader | TextContent | MarkDownRenderer | Callout | TextCallout | CodeBlock | Tag | Badge | TagBlock | Metric | Image | ImageBlock | Icon | Button | Buttons | IconButton | Form | FormControl | Label | Input | TextArea | Select | Slider | CheckBoxGroup | RadioGroup | SwitchGroup | Chips | DatePicker | Table | EntityList | ListBlock | BarChart | HorizontalBarChart | LineChart | AreaChart | PieChart | ScatterChart)[])",
+      "signature": "AccordionItem(value: string, trigger: string, content: (Stack | Card | Tabs | Accordion | Steps | Modal | Separator | Carousel | SectionBlock | CardHeader | InlineHeader | TextContent | MarkDownRenderer | Callout | TextCallout | CodeBlock | Tag | Badge | TagBlock | Metric | Image | ImageBlock | ImageGallery | Icon | Button | Buttons | IconButton | FollowUpBlock | Form | FormControl | Label | Input | TextArea | Select | Slider | CheckBoxGroup | RadioGroup | SwitchGroup | Chips | OptionCards | DatePicker | Table | EditableTable | EntityList | ListBlock | BarChart | HorizontalBarChart | LineChart | AreaChart | PieChart | ScatterChart | RadarChart | RadialChart | SingleStackedBarChart | Text | BoldText | IconText | ImageText | ImageTextLarge | MetricIndicatorInline | MetricIndicatorWithStrikethrough | SnippetCardBlock | OverviewCardBlock | ContextCardBlock | CompositeCardBlock | VisualCardBlock)[])",
       "description": "Single collapsible section inside Accordion."
     },
     "Steps": {
@@ -2910,12 +4827,24 @@
       "description": "One numbered step with title and markdown details."
     },
     "Modal": {
-      "signature": "Modal(title: string, open?: $binding<boolean>, children: (Stack | Card | Tabs | Accordion | Steps | Modal | Separator | CardHeader | InlineHeader | TextContent | MarkDownRenderer | Callout | TextCallout | CodeBlock | Tag | Badge | TagBlock | Metric | Image | ImageBlock | Icon | Button | Buttons | IconButton | Form | FormControl | Label | Input | TextArea | Select | Slider | CheckBoxGroup | RadioGroup | SwitchGroup | Chips | DatePicker | Table | EntityList | ListBlock | BarChart | HorizontalBarChart | LineChart | AreaChart | PieChart | ScatterChart)[], size?: \"sm\" | \"md\" | \"lg\")",
+      "signature": "Modal(title: string, open?: $binding<boolean>, children: (Stack | Card | Tabs | Accordion | Steps | Modal | Separator | Carousel | SectionBlock | CardHeader | InlineHeader | TextContent | MarkDownRenderer | Callout | TextCallout | CodeBlock | Tag | Badge | TagBlock | Metric | Image | ImageBlock | ImageGallery | Icon | Button | Buttons | IconButton | FollowUpBlock | Form | FormControl | Label | Input | TextArea | Select | Slider | CheckBoxGroup | RadioGroup | SwitchGroup | Chips | OptionCards | DatePicker | Table | EditableTable | EntityList | ListBlock | BarChart | HorizontalBarChart | LineChart | AreaChart | PieChart | ScatterChart | RadarChart | RadialChart | SingleStackedBarChart | Text | BoldText | IconText | ImageText | ImageTextLarge | MetricIndicatorInline | MetricIndicatorWithStrikethrough | SnippetCardBlock | OverviewCardBlock | ContextCardBlock | CompositeCardBlock | VisualCardBlock)[], size?: \"sm\" | \"md\" | \"lg\")",
       "description": "Modal dialog. Bind open to a reactive $boolean variable — set true to show; close button or Escape sets it back to false."
     },
     "Separator": {
       "signature": "Separator(orientation?: \"horizontal\" | \"vertical\", decorative?: boolean)",
       "description": "Hairline horizontal or vertical divider between sections."
+    },
+    "Carousel": {
+      "signature": "Carousel(children: (Stack | Card | Tabs | Accordion | Steps | Modal | Separator | Carousel | SectionBlock | CardHeader | InlineHeader | TextContent | MarkDownRenderer | Callout | TextCallout | CodeBlock | Tag | Badge | TagBlock | Metric | Image | ImageBlock | ImageGallery | Icon | Button | Buttons | IconButton | FollowUpBlock | Form | FormControl | Label | Input | TextArea | Select | Slider | CheckBoxGroup | RadioGroup | SwitchGroup | Chips | OptionCards | DatePicker | Table | EditableTable | EntityList | ListBlock | BarChart | HorizontalBarChart | LineChart | AreaChart | PieChart | ScatterChart | RadarChart | RadialChart | SingleStackedBarChart | Text | BoldText | IconText | ImageText | ImageTextLarge | MetricIndicatorInline | MetricIndicatorWithStrikethrough | SnippetCardBlock | OverviewCardBlock | ContextCardBlock | CompositeCardBlock | VisualCardBlock)[][], variant?: \"card\" | \"sunk\")",
+      "description": "Horizontal card slide viewer. Pass an array of slides where each slide is an array of components: Carousel([[t1, img1], [t2, img2]], \"card\")."
+    },
+    "SectionBlock": {
+      "signature": "SectionBlock(sections: SectionItem[], isFoldable?: boolean)",
+      "description": "Multi-open foldable (or flat when isFoldable=false) section container of SectionItem entries."
+    },
+    "SectionItem": {
+      "signature": "SectionItem(value: string, trigger: string, content: (Stack | Card | Tabs | Accordion | Steps | Modal | Separator | Carousel | SectionBlock | CardHeader | InlineHeader | TextContent | MarkDownRenderer | Callout | TextCallout | CodeBlock | Tag | Badge | TagBlock | Metric | Image | ImageBlock | ImageGallery | Icon | Button | Buttons | IconButton | FollowUpBlock | Form | FormControl | Label | Input | TextArea | Select | Slider | CheckBoxGroup | RadioGroup | SwitchGroup | Chips | OptionCards | DatePicker | Table | EditableTable | EntityList | ListBlock | BarChart | HorizontalBarChart | LineChart | AreaChart | PieChart | ScatterChart | RadarChart | RadialChart | SingleStackedBarChart | Text | BoldText | IconText | ImageText | ImageTextLarge | MetricIndicatorInline | MetricIndicatorWithStrikethrough | SnippetCardBlock | OverviewCardBlock | ContextCardBlock | CompositeCardBlock | VisualCardBlock)[])",
+      "description": "One collapsible or flat section inside SectionBlock: unique value id, trigger heading, and content component array."
     },
     "CardHeader": {
       "signature": "CardHeader(title?: string, subtitle?: string)",
@@ -2969,6 +4898,10 @@
       "signature": "ImageBlock(src: string, alt?: string)",
       "description": "Framed image block with URL/res:// source first and optional alt caption second."
     },
+    "ImageGallery": {
+      "signature": "ImageGallery(images: {src: string, alt?: string, details?: string}[])",
+      "description": "Responsive 2-3 column gallery grid of framed images ({ src, alt?, details? }) with expandable inline lightbox preview."
+    },
     "Icon": {
       "signature": "Icon(name: string, size?: number)",
       "description": "Compact icon glyph by kebab-case name (e.g. check, plus, search, settings)."
@@ -2985,12 +4918,20 @@
       "signature": "IconButton(name: string, icon: string | Icon, action?: ActionExpression, variant?: \"primary\" | \"secondary\" | \"tertiary\", size?: \"extra-small\" | \"small\" | \"medium\" | \"large\", shape?: \"square\" | \"circle\")",
       "description": "Square or circular icon-only button with accessible name/tooltip and action."
     },
+    "FollowUpBlock": {
+      "signature": "FollowUpBlock(items: FollowUpItem[])",
+      "description": "Wrapping row of clickable pill follow-up suggestions placed at the end of a response."
+    },
+    "FollowUpItem": {
+      "signature": "FollowUpItem(text: string)",
+      "description": "Single clickable follow-up suggestion inside FollowUpBlock — sends text as user action."
+    },
     "Form": {
       "signature": "Form(name: string, buttons: Buttons | Button[], fields?: FormControl[])",
       "description": "Form container managing validation scope for FormControl fields and explicit Buttons."
     },
     "FormControl": {
-      "signature": "FormControl(label: string, input: Input | TextArea | Select | DatePicker | Slider | CheckBoxGroup | RadioGroup | SwitchGroup | Chips, hint?: string)",
+      "signature": "FormControl(label: string, input: Input | TextArea | Select | DatePicker | Slider | CheckBoxGroup | RadioGroup | SwitchGroup | Chips | OptionCards, hint?: string)",
       "description": "Labeled form field wrapper displaying required indicator, input control, and validation error or hint."
     },
     "Label": {
@@ -3049,6 +4990,14 @@
       "signature": "ChipItem(value: string, label: string, icon?: string | Icon, disabled?: boolean)",
       "description": "One selectable chip inside Chips."
     },
+    "OptionCards": {
+      "signature": "OptionCards(name: string, type?: \"single\" | \"multiple\", items?: OptionCard[], rules?: {required?: boolean, email?: boolean, url?: boolean, numeric?: boolean, min?: number, max?: number, minLength?: number, maxLength?: number, pattern?: string}, defaultValue?: string | string[], value?: $binding<string | string[]>)",
+      "description": "Responsive grid of selectable visual OptionCard cards (\"single\" | \"multiple\") with form validation and reactive $value support."
+    },
+    "OptionCard": {
+      "signature": "OptionCard(value: string, title: string, subtitle?: string, topContent?: Icon | Image, disabled?: boolean)",
+      "description": "One selectable visual card inside OptionCards with value, title, optional subtitle, and optional Icon or Image topContent."
+    },
     "DatePicker": {
       "signature": "DatePicker(name: string, mode?: \"single\" | \"range\", rules?: {required?: boolean, email?: boolean, url?: boolean, numeric?: boolean, min?: number, max?: number, minLength?: number, maxLength?: number, pattern?: string}, value?: $binding<string>)",
       "description": "ISO YYYY-MM-DD date picker supporting \"single\" or \"range\" mode with quick-pick pills."
@@ -3060,6 +5009,10 @@
     "Col": {
       "signature": "Col(label: string, data: any, type?: \"string\" | \"number\" | \"action\")",
       "description": "Table column with header label, row data array (scalars or components via @Each), and optional type hint."
+    },
+    "EditableTable": {
+      "signature": "EditableTable(name?: string, columns?: {type: \"text\" | \"number\" | \"date-single\" | \"select\" | \"url\", key?: string, header?: string, width?: number, options?: {value: string, label: string}[]}[], data?: {id: string, values: string | number[]}[])",
+      "description": "Spreadsheet-like inline editable grid (text, number, date-single, select, url columns) with dirty cell counter, Reset, and Save Changes submission."
     },
     "EntityList": {
       "signature": "EntityList(rows: {left: string, right: string, rightVariant?: \"text\" | \"number\"}[], size?: \"default\" | \"small\", header?: {left: string, right: string, rightVariant?: \"text\" | \"number\"}, footer?: {left: string, right: string, rightVariant?: \"text\" | \"number\"})",
@@ -3097,6 +5050,18 @@
       "signature": "ScatterChart(datasets: ScatterSeries[], xLabel?: string, yLabel?: string, height?: number)",
       "description": "X/Y scatter & bubble chart with optional Z bubble sizing."
     },
+    "RadarChart": {
+      "signature": "RadarChart(labels: string[], series: Series[], height?: number)",
+      "description": "Spider/web radar chart comparing multiple variables across one or more Series."
+    },
+    "RadialChart": {
+      "signature": "RadialChart(labels: string[] | Slice[], values?: number[], height?: number)",
+      "description": "Concentric radial bar chart; pass plucked arrays RadialChart(labels, values) or Slice items."
+    },
+    "SingleStackedBarChart": {
+      "signature": "SingleStackedBarChart(labels: string[] | Slice[], values?: number[], height?: number)",
+      "description": "Single horizontal stacked proportion bar with legend; pass plucked arrays SingleStackedBarChart(labels, values) or Slice items."
+    },
     "Series": {
       "signature": "Series(category: string, values: number[])",
       "description": "One 2D chart data series with category name and numeric values array (null allowed for gaps)."
@@ -3112,6 +5077,74 @@
     "Point": {
       "signature": "Point(x: number, y: number, z?: number)",
       "description": "Data point with x, y coordinates and optional z bubble radius value."
+    },
+    "Text": {
+      "signature": "Text(variant?: \"text\" | \"number\", value: string, subtext?: string, subtextVariant?: \"text\" | \"number\" | \"metric\", size?: \"xs\" | \"sm\" | \"md\" | \"lg\")",
+      "description": "Inline plain text line with optional subtext. variant='number' uses tabular styling; subtextVariant='metric' colors +/- deltas green/red."
+    },
+    "BoldText": {
+      "signature": "BoldText(variant?: \"text\" | \"number\", value: string, subtext?: string, subtextVariant?: \"text\" | \"number\" | \"metric\", size?: \"xs\" | \"sm\" | \"md\" | \"lg\")",
+      "description": "Inline bold text line with optional subtext. variant='number' uses tabular styling; subtextVariant='metric' colors +/- deltas green/red."
+    },
+    "IconText": {
+      "signature": "IconText(icon: string | Icon, iconVariant?: \"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\" | \"inverted\" | \"filled\" | \"soft\", iconSize?: \"xs\" | \"s\" | \"m\" | \"l\" | \"xl\" | \"sm\" | \"md\" | \"lg\", title: string, subtitle?: string, bold?: boolean, layout?: \"horizontal\" | \"vertical\")",
+      "description": "Icon badge with title and optional subtitle in horizontal or vertical layout."
+    },
+    "ImageText": {
+      "signature": "ImageText(src: string, alt?: string, title: string, subtitle?: string, bold?: boolean, layout?: \"horizontal\" | \"vertical\", imageSize?: number)",
+      "description": "Small square thumbnail/avatar with title and optional subtitle."
+    },
+    "ImageTextLarge": {
+      "signature": "ImageTextLarge(src: string, alt?: string, title: string, subtitle?: string, bold?: boolean)",
+      "description": "Full-width banner image above a bold title and optional subtitle."
+    },
+    "MetricIndicatorInline": {
+      "signature": "MetricIndicatorInline(value: string, subtext?: string, trend?: {direction: \"up\" | \"down\", value: number})",
+      "description": "Headline metric value with optional +/- percentage trend pill and inline subtext."
+    },
+    "MetricIndicatorWithStrikethrough": {
+      "signature": "MetricIndicatorWithStrikethrough(value: string, subtext?: string, previousValue?: string, trend?: {direction: \"up\" | \"down\", value: number})",
+      "description": "Headline metric value with optional struck-through previousValue, +/- trend pill, and subtext below."
+    },
+    "SnippetCardBlock": {
+      "signature": "SnippetCardBlock(items: SnippetCardItem[], layout?: \"grid\", responsive?: boolean, action?: ActionExpression, gap?: number | string)",
+      "description": "Responsive 2-per-row grid of compact label/value SnippetCardItem cards; optional block action makes every card clickable."
+    },
+    "SnippetCardItem": {
+      "signature": "SnippetCardItem(id?: string, lhs: IconText | ImageText, rhs?: Text | BoldText)",
+      "description": "One compact row card inside SnippetCardBlock: lhs (IconText | ImageText) and optional rhs (Text | BoldText)."
+    },
+    "OverviewCardBlock": {
+      "signature": "OverviewCardBlock(items: OverviewCardItem[], layout?: \"grid\" | \"carousel\", responsive?: boolean, action?: ActionExpression, gap?: number | string)",
+      "description": "Grid or carousel of KPI OverviewCardItem cards (heading on top, MetricIndicatorInline below); optional action makes cards clickable."
+    },
+    "OverviewCardItem": {
+      "signature": "OverviewCardItem(id?: string, top: IconText | ImageText | Text, bottom?: MetricIndicatorInline)",
+      "description": "One KPI card inside OverviewCardBlock: top (IconText | ImageText | Text) and optional bottom MetricIndicatorInline."
+    },
+    "ContextCardBlock": {
+      "signature": "ContextCardBlock(items: ContextCardItem[], layout?: \"grid\" | \"carousel\", responsive?: boolean, action?: ActionExpression, gap?: number | string)",
+      "description": "Grid or carousel of summary ContextCardItem cards with title/Tag, markdown body, and optional gray tint or background image."
+    },
+    "ContextCardItem": {
+      "signature": "ContextCardItem(id?: string, title: string | Tag, body?: string, bgColor?: \"gray\", bgImageSrc?: string, bgImageAlt?: string)",
+      "description": "One summary card inside ContextCardBlock: title (string or Tag), optional markdown body, optional bgColor ('gray') or bgImageSrc."
+    },
+    "CompositeCardBlock": {
+      "signature": "CompositeCardBlock(items: CompositeCardItem[], layout?: \"grid\" | \"carousel\", responsive?: boolean, action?: ActionExpression, gap?: number | string)",
+      "description": "Two-per-row grid or carousel of rich CompositeCardItem cards with header, stacked body content, and optional price/button footer."
+    },
+    "CompositeCardItem": {
+      "signature": "CompositeCardItem(id?: string, header?: IconText | ImageText | ImageTextLarge | Text | Image, body?: Text | BoldText | MetricIndicatorInline | IconText | Image | AreaChart | BarChart | LineChart | ListBlock | TagBlock | EntityList[], footer?: {price?: BoldText | MetricIndicatorWithStrikethrough, button?: Button})",
+      "description": "One rich card inside CompositeCardBlock: optional header, stacked body array (text, metrics, charts, lists, tags), and optional { price?, button? } footer."
+    },
+    "VisualCardBlock": {
+      "signature": "VisualCardBlock(items: VisualCardItem[], layout?: \"grid\" | \"carousel\", responsive?: boolean, action?: ActionExpression, gap?: number | string)",
+      "description": "Grid or carousel of photo-first VisualCardItem cards with cover image, optional Tag overlay, and BoldText caption panel."
+    },
+    "VisualCardItem": {
+      "signature": "VisualCardItem(body: BoldText, id?: string, bgImageSrc?: string, tag?: Tag, bgImageAlt?: string)",
+      "description": "One photo-first card inside VisualCardBlock: BoldText body, optional id, bgImageSrc, Tag, and bgImageAlt."
     }
   },
   "id": "openui-godot-standard",
@@ -3126,6 +5159,9 @@
         "TabItem",
         "Accordion",
         "AccordionItem",
+        "SectionBlock",
+        "SectionItem",
+        "Carousel",
         "Steps",
         "StepsItem",
         "Modal",
@@ -3134,7 +5170,8 @@
       "notes": [
         "- Use Stack([children], \"row\", \"m\") for side-by-side KPIs or controls; add wrap=true for grids.",
         "- Modal(\"Title\", $showModal, [content]) — $showModal is a reactive boolean; close button / Escape sets it false.",
-        "- Tabs switches views without needing a $variable."
+        "- Tabs switches views without needing a $variable; SectionBlock allows multiple open sections (or set isFoldable=false for flat sections).",
+        "- Carousel takes an array of slides, where each slide is an array of components with consistent structure."
       ]
     },
     {
@@ -3153,12 +5190,13 @@
         "Metric",
         "Image",
         "ImageBlock",
+        "ImageGallery",
         "Icon"
       ],
       "notes": [
         "- Use Metric(\"Label\", \"$284K\", \"+18.4%\", \"up\") inside row Stacks for clean KPI strips.",
         "- Callout(\"success\", \"Saved\", \"Done.\", $showToast) auto-dismisses when bound to a $boolean.",
-        "- Note argument order: Image(alt, src?) vs ImageBlock(src, alt?)."
+        "- Note argument order: Image(alt, src?) vs ImageBlock(src, alt?). Use ImageGallery([{ src, alt, details }]) for expandable grids."
       ]
     },
     {
@@ -3166,11 +5204,14 @@
       "components": [
         "Button",
         "Buttons",
-        "IconButton"
+        "IconButton",
+        "FollowUpBlock",
+        "FollowUpItem"
       ],
       "notes": [
         "- Primary buttons inside a Form automatically validate required fields before executing @ToAssistant / @Run actions.",
-        "- Combine steps with Action([@Run(mut), @Run(q), @Reset($input)])."
+        "- Combine steps with Action([@Run(mut), @Run(q), @Reset($input)]).",
+        "- Place FollowUpBlock([FollowUpItem(...)]) at the end of conversational responses for clickable next-step suggestions."
       ]
     },
     {
@@ -3192,11 +5233,14 @@
         "SwitchItem",
         "Chips",
         "ChipItem",
+        "OptionCards",
+        "OptionCard",
         "DatePicker"
       ],
       "notes": [
         "- Define each FormControl as its own top-level reference for smooth progressive streaming.",
         "- Always pass a Buttons(...) reference as the 2nd argument to Form(name, buttons, fields).",
+        "- OptionCards presents larger selectable visual cards (title, subtitle, optional Icon/Image) for single or multi-select choices.",
         "- Validation rules object supports: required, email, url, numeric, min, max, minLength, maxLength, pattern."
       ]
     },
@@ -3205,13 +5249,15 @@
       "components": [
         "Table",
         "Col",
+        "EditableTable",
         "EntityList",
         "ListBlock",
         "ListItem"
       ],
       "notes": [
         "- Table is column-oriented: Table([Col(\"Name\", rows.name), Col(\"Total\", rows.total, \"number\")]).",
-        "- Styled or interactive cells: Col(\"Status\", @Each(rows, \"r\", Tag(r.status, null, \"sm\", r.status == \"open\" ? \"success\" : \"danger\")))."
+        "- Styled or interactive cells: Col(\"Status\", @Each(rows, \"r\", Tag(r.status, null, \"sm\", r.status == \"open\" ? \"success\" : \"danger\"))).",
+        "- EditableTable(name, columns, data) enables inline editing across text, number, date-single, select, and url columns with Save Changes."
       ]
     },
     {
@@ -3221,7 +5267,10 @@
         "HorizontalBarChart",
         "LineChart",
         "AreaChart",
+        "RadarChart",
         "PieChart",
+        "RadialChart",
+        "SingleStackedBarChart",
         "ScatterChart",
         "Series",
         "Slice",
@@ -3230,7 +5279,36 @@
       ],
       "notes": [
         "- 2D charts take category labels + Series array: LineChart(labels, [Series(\"Revenue\", values)], \"natural\", \"Month\", \"$K\").",
-        "- PieChart takes plucked arrays PieChart(labels, values, \"donut\") or Slice items."
+        "- RadarChart(labels, [Series(\"A\", vals)]) compares multi-axis profiles.",
+        "- PieChart, RadialChart, and SingleStackedBarChart take plucked arrays (labels, values) or Slice items."
+      ]
+    },
+    {
+      "name": "Structured Cards",
+      "components": [
+        "SnippetCardBlock",
+        "SnippetCardItem",
+        "OverviewCardBlock",
+        "OverviewCardItem",
+        "ContextCardBlock",
+        "ContextCardItem",
+        "CompositeCardBlock",
+        "CompositeCardItem",
+        "VisualCardBlock",
+        "VisualCardItem",
+        "Text",
+        "BoldText",
+        "IconText",
+        "ImageText",
+        "ImageTextLarge",
+        "MetricIndicatorInline",
+        "MetricIndicatorWithStrikethrough"
+      ],
+      "notes": [
+        "- Structured card blocks lay out 2+ uniform items in a responsive grid or carousel, with optional block-level clickable action passing item context.",
+        "- SnippetCardItem (lhs + rhs) for key/value facts; OverviewCardItem (top + MetricIndicatorInline) for KPIs; ContextCardItem for tinted summaries.",
+        "- CompositeCardItem (header + body[] + { price, button } footer) for rich product/plan cards; VisualCardItem (image + Tag + BoldText) for photo-first cards.",
+        "- Use Text, BoldText, IconText, ImageText, ImageTextLarge, and MetricIndicator* inside card items."
       ]
     }
   ]

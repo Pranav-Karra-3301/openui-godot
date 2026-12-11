@@ -1,9 +1,13 @@
 class_name OpenUIChartComponents
 extends RefCounted
-## Thin OpenUI component wrappers around Wave 1's standalone _draw() chart widgets:
-## BarChart, HorizontalBarChart, LineChart, AreaChart, PieChart, and ScatterChart.
+## Thin OpenUI component wrappers around standalone native _draw() chart widgets:
+## BarChart, HorizontalBarChart, LineChart, AreaChart, PieChart, ScatterChart,
+## RadarChart, RadialChart, and SingleStackedBarChart.
 
 const _H = preload("res://addons/openui/components/content/openui_ui_helpers.gd")
+const _RadarWidget = preload("res://addons/openui/components/charts/openui_radar_chart.gd")
+const _RadialWidget = preload("res://addons/openui/components/charts/openui_radial_chart.gd")
+const _SingleStackedBarWidget = preload("res://addons/openui/components/charts/openui_single_stacked_bar_chart.gd")
 
 # ------------------------------------------------------------------------------
 # Shared Data Extractors (ElementNode or Dictionary)
@@ -93,6 +97,47 @@ static func _extract_labels_and_values_for_pie(props: Dictionary) -> Dictionary:
 		"values": values_out,
 		"variant": variant,
 		"appearance": appearance,
+		"height": height_val,
+	}
+
+
+static func _extract_labels_and_values_generic(props: Dictionary) -> Dictionary:
+	## Supports BOTH plucked arrays `(labels, values)` AND legacy `(Slice[])` arrays
+	## (matching PieChart), plus optional `slices` / `data` fallback keys and positional height.
+	var raw_arg0: Variant = props.get("labels", null)
+	if raw_arg0 == null:
+		raw_arg0 = props.get("slices", props.get("data", []))
+	var raw_arg1: Variant = props.get("values", null)
+	var height_val: Variant = props.get("height", null)
+
+	var labels_out: Array = []
+	var values_out: Array = []
+
+	var arr0 := _H.as_array(raw_arg0)
+	var is_slice_array := false
+	if not arr0.is_empty():
+		var first: Variant = arr0[0]
+		if first is OpenUITypes.ElementNode or typeof(first) == TYPE_DICTIONARY:
+			is_slice_array = true
+
+	if is_slice_array:
+		for item in arr0:
+			var sp := _H.extract_props(item)
+			if sp.is_empty():
+				continue
+			labels_out.append(_H.prop_str(sp, "category", _H.prop_str(sp, "label", _H.prop_str(sp, "name", ""))))
+			values_out.append(sp.get("value", 0))
+		if height_val == null and (typeof(raw_arg1) == TYPE_INT or typeof(raw_arg1) == TYPE_FLOAT):
+			height_val = raw_arg1
+	else:
+		for lbl in arr0:
+			labels_out.append(_H.format_scalar(lbl))
+		if typeof(raw_arg1) == TYPE_ARRAY:
+			values_out = raw_arg1 as Array
+
+	return {
+		"labels": labels_out,
+		"values": values_out,
 		"height": height_val,
 	}
 
@@ -215,6 +260,96 @@ class ScatterChartComponent extends MarginContainer:
 		_widget.configure(datasets, opts, theme)
 
 
+class OpenUIRadarChartComponent extends MarginContainer:
+	var _widget: _RadarWidget = null
+
+	func _init() -> void:
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		set_meta("openui_flex_grow", true)
+		add_theme_constant_override("margin_left", 0)
+		add_theme_constant_override("margin_right", 0)
+		add_theme_constant_override("margin_top", 0)
+		add_theme_constant_override("margin_bottom", 0)
+		_widget = _RadarWidget.new()
+		_widget.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		add_child(_widget)
+
+	func apply_openui_props(props: Dictionary, ctx: Variant) -> void:
+		var theme := _H.get_theme(ctx)
+		var labels := _H.as_array(props.get("labels", []))
+		var series := OpenUIChartComponents._extract_series(props.get("series", []))
+		var opts: Dictionary = {}
+		if props.has("height") and props["height"] != null:
+			opts["height"] = _H.prop_float(props, "height", 260.0)
+		if props.has("rings") and props["rings"] != null:
+			opts["rings"] = _H.prop_int(props, "rings", 5)
+		elif props.has("levels") and props["levels"] != null:
+			opts["rings"] = _H.prop_int(props, "levels", 5)
+		if props.has("max") and props["max"] != null:
+			opts["max"] = _H.prop_float(props, "max", 0.0)
+		elif props.has("maxValue") and props["maxValue"] != null:
+			opts["max"] = _H.prop_float(props, "maxValue", 0.0)
+		if props.has("showDots") and props["showDots"] != null:
+			opts["show_dots"] = _H.prop_bool(props, "showDots", true)
+		if props.has("fillAlpha") and props["fillAlpha"] != null:
+			opts["fill_alpha"] = _H.prop_float(props, "fillAlpha", 0.22)
+		_widget.configure(labels, series, opts, theme)
+
+
+class OpenUIRadialChartComponent extends MarginContainer:
+	var _widget: _RadialWidget = null
+
+	func _init() -> void:
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		set_meta("openui_flex_grow", true)
+		add_theme_constant_override("margin_left", 0)
+		add_theme_constant_override("margin_right", 0)
+		add_theme_constant_override("margin_top", 0)
+		add_theme_constant_override("margin_bottom", 0)
+		_widget = _RadialWidget.new()
+		_widget.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		add_child(_widget)
+
+	func apply_openui_props(props: Dictionary, ctx: Variant) -> void:
+		var theme := _H.get_theme(ctx)
+		var parsed := OpenUIChartComponents._extract_labels_and_values_generic(props)
+		var opts: Dictionary = {}
+		if parsed["height"] != null:
+			var h_num := _H.prop_float({"height": parsed["height"]}, "height", 0.0)
+			if h_num > 0.0:
+				opts["height"] = h_num
+		if props.has("max") and props["max"] != null:
+			opts["max"] = _H.prop_float(props, "max", 0.0)
+		elif props.has("maxValue") and props["maxValue"] != null:
+			opts["max"] = _H.prop_float(props, "maxValue", 0.0)
+		_widget.configure(parsed["labels"] as Array, parsed["values"] as Array, opts, theme)
+
+
+class OpenUISingleStackedBarChartComponent extends MarginContainer:
+	var _widget: _SingleStackedBarWidget = null
+
+	func _init() -> void:
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		set_meta("openui_flex_grow", true)
+		add_theme_constant_override("margin_left", 0)
+		add_theme_constant_override("margin_right", 0)
+		add_theme_constant_override("margin_top", 0)
+		add_theme_constant_override("margin_bottom", 0)
+		_widget = _SingleStackedBarWidget.new()
+		_widget.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		add_child(_widget)
+
+	func apply_openui_props(props: Dictionary, ctx: Variant) -> void:
+		var theme := _H.get_theme(ctx)
+		var parsed := OpenUIChartComponents._extract_labels_and_values_generic(props)
+		var opts: Dictionary = {}
+		if parsed["height"] != null:
+			var h_num := _H.prop_float({"height": parsed["height"]}, "height", 0.0)
+			if h_num > 0.0:
+				opts["height"] = h_num
+		_widget.configure(parsed["labels"] as Array, parsed["values"] as Array, opts, theme)
+
+
 # ------------------------------------------------------------------------------
 # Factory Entry Points
 # ------------------------------------------------------------------------------
@@ -241,3 +376,27 @@ static func create_pie_chart() -> Control:
 
 static func create_scatter_chart() -> Control:
 	return ScatterChartComponent.new()
+
+
+static func make_radar_chart() -> Control:
+	return OpenUIRadarChartComponent.new()
+
+
+static func make_radial_chart() -> Control:
+	return OpenUIRadialChartComponent.new()
+
+
+static func make_single_stacked_bar_chart() -> Control:
+	return OpenUISingleStackedBarChartComponent.new()
+
+
+static func create_radar_chart() -> Control:
+	return make_radar_chart()
+
+
+static func create_radial_chart() -> Control:
+	return make_radial_chart()
+
+
+static func create_single_stacked_bar_chart() -> Control:
+	return make_single_stacked_bar_chart()

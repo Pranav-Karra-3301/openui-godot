@@ -2,11 +2,12 @@
 
 **Native, pure-GDScript OpenUI Lang 1.0/1.1 streaming generative UI renderer for Godot 4 — zero WebViews, zero GDExtensions, zero native dependencies.**
 
+[![CI](https://github.com/Pranav-Karra-3301/openui-godot/actions/workflows/test.yml/badge.svg)](https://github.com/Pranav-Karra-3301/openui-godot/actions/workflows/test.yml)
 [![OpenUI 1.0 Level 1 Conformance](https://img.shields.io/badge/OpenUI_1.0_Level_1-59%2F59_Passed-16b76f)](tests/run_conformance.gd)
 [![OpenUI 1.0 Level 2 Interactions](https://img.shields.io/badge/Level_2_Interactions-12%2F12_Passed-16b76f)](tests/run_conformance.gd)
 [![Validation Rules](https://img.shields.io/badge/Validation_Rules-19%2F19_Passed-16b76f)](tests/run_conformance.gd)
 [![Streaming Fuzz](https://img.shields.io/badge/Streaming_Fuzz-7%2C281_Assertions-155DFC)](tests/run_streaming_fuzz.gd)
-[![Standard Components](https://img.shields.io/badge/Built--in_Components-59_Native_Controls-155DFC)](addons/openui/components/standard_library.gd)
+[![Standard Components](https://img.shields.io/badge/Built--in_Components-88_Native_Controls-155DFC)](addons/openui/components/standard_library.gd)
 [![Pure GDScript](https://img.shields.io/badge/Runtime-Pure_GDScript_4-7b72f2)](addons/openui/plugin.cfg)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
@@ -26,11 +27,11 @@ Stream declarative [OpenUI Lang](https://openui.com) directly from an LLM into n
 ## Why `openui-godot`?
 
 - **100% Upstream Spec Parity:** Passes **59/59** OpenUI Lang 1.0 Level 1 conformance fixtures (`spec/fixtures/1.0/`), **12/12** Level 2 live interaction suites, **19/19** validation rules, and **7,281** streaming fuzz & adversarial assertions (targeting `spec/fixtures/1.0/` with `spec/language.md` v1.1 grammar/semantics, including multi-chunk splits, `$state` bindings, message protocol holdback, O(N) DAG memoization, ReDoS guards, and untrusted-LLM budgets).
-- **True Native Godot 4 Rendering:** Every component renders to real Godot `Control` nodes (`PanelContainer`, `LineEdit`, `OptionButton`, `TabContainer`, `HSlider`, custom `_draw()` charts) with dark & light `OpenUITheme` design tokens. No embedded browser or WebView overhead.
-- **In-Place Streaming & Edit Patches:** `OpenUINodeTree` reconciles controls by statement/component identity with structural diff skipping and coalesces chunks per frame (`append_chunk`), so users can type inside an `Input` or scroll a list while the rest of the response is still streaming — or when `apply_edit_patch()` mutates part of the UI.
+- **True Native Godot 4 Rendering (88 Controls & 9 `_draw()` Charts):** Every component renders to real Godot `Control` nodes (`PanelContainer`, `LineEdit`, `OptionButton`, `TabContainer`, `HSlider`, visual calendar `DatePicker`, inline `EditableTable`, `Carousel`, `ImageGallery`, structured card blocks, and 9 custom `_draw()` charts including cubic splines, radar, radial, single-stacked bar, and bubble scatter with hover tooltips). Customize via built-in Dark/Light `.tres` themes (`custom_theme`) or GPU shimmer placeholders (`pending_placeholder = "shimmer"`).
+- **Sub-Millisecond In-Place Streaming & Edit Patches:** `OpenUINodeTree` reconciles controls by statement/component identity with completed-subtree caching and incremental streaming parsing (**0.84 ms** p50 direct push+reconcile, **0.24 ms** p50 amortized SSE delta), preserving focus, caret position, and scroll offset across streaming chunks and `apply_edit_patch()` / `begin_edit()` edits.
+- **Zero-Node Pure-GDScript Prompt Generation + Editor Live Preview Dock:** Generate byte-for-byte `@openuidev/lang-core`-identical system prompts and OpenUI Gateway `]]>openui:config` payloads directly in GDScript (`OpenUIPrompt.generate(lib)`), connect straight to OpenUI Gateway, Nebius, OpenAI, or Ollama via `OpenUISSEClient.start_chat_completions()`, and iterate live inside Godot Editor's built-in **OpenUI Preview** bottom dock.
 - **Playable Demo Game Included (`ORBITAL // ZERO`):** Press **F5** in Godot to pilot a live 60 FPS 2D starship directly through streaming OpenUI consoles (thrust sliders, shield/cloak/disco switches, drone-crafting forms, live `Query()`/`Mutation()` tools, custom `.tscn` hardware modules, Red Alert `apply_edit_patch()`, and hidden Easter eggs) — powered by **OpenUI Gateway (`google/gemini-4-neon-free`)** or zero-key offline mock SSE.
-- **Drop-In Backend Interop:** Exports a JSON Schema 2020-12 `openui-spec.json` verified against `@openuidev/lang-core`'s `generateSystemPrompt()` (both local prompts and OpenUI Gateway `cloud: true` Autofix).
-- **Copy One Folder:** `addons/openui/` is completely self-contained and verified by an isolated clean-install test (`./tests/test_clean_install.sh`, zero cold-import errors).
+- **Drop-In Backend Interop & CI-Verified Packaging:** Exports a JSON Schema 2020-12 `openui-spec.json` verified against `@openuidev/lang-core`, ships a self-contained copy-one-folder `addons/openui/` verified by `./tests/test_clean_install.sh` (0 cold-import errors), and runs automated GitHub Actions CI on every push.
 
 ---
 
@@ -56,10 +57,12 @@ extends Control
 @onready var view: OpenUIView = $OpenUIView
 
 func _ready() -> void:
-	# Load the 59-component native Godot standard library
+	# Load the 88-component native Godot standard library
 	var lib := OpenUIStandardLibrary.create()
 	view.set_library(lib)
 	view.theme_mode = "dark" # Switch between "dark" and "light" live in place
+	# Optional: view.pending_placeholder = "shimmer"  # GPU shimmer skeletons while streaming
+	# Optional: view.custom_theme = load("res://addons/openui/theme/openui_dark.tres")
 
 	view.stream_finished.connect(func(result: OpenUITypes.ParseResult) -> void:
 		print("Rendered root=%s, errors=%d" % [
@@ -145,11 +148,11 @@ note = Callout("info", "Forecast Updated", "Applied incremental patch in place."
 """)
 ```
 
-You can also persist and restore full OpenUI message envelopes (`]]>openui:content` / `]]>openui:context` / `]]>openui:end` including form state and `$vars`) via `view.export_message(true)` and `view.restore_message(raw_message)`.
+You can also stream edit deltas incrementally with `view.begin_edit()` / `view.push_edit_chunk(delta)` / `view.commit_edit()` (or `view.cancel_edit()`), and persist/restore full OpenUI message envelopes (`]]>openui:content` / `]]>openui:context` / `]]>openui:end` including form state and `$vars`) via `view.export_message(true)` and `view.restore_message(raw_message)`.
 
-### 5. Connect `OpenUISSEClient` (Gateway, OpenAI, Custom Server, or Offline Mock)
+### 5. Connect `OpenUISSEClient` (Gateway, OpenAI, Nebius, Ollama, Custom Server, or Offline Mock)
 
-`OpenUISSEClient` is a non-blocking, pure-GDScript `HTTPClient` SSE transport with TLS support, UTF-8 multi-byte chunk-boundary safety, mid-stream error parsing, and cancellation. Its `"auto"` protocol detects OpenAI Chat Completions / OpenUI Gateway, OpenAI Responses API (`response.output_text.delta`), and simple `{"delta": "..."}` SSE streams automatically.
+`OpenUISSEClient` is a non-blocking, pure-GDScript `HTTPClient` SSE transport with TLS support, UTF-8 multi-byte chunk-boundary safety, optional per-poll delta coalescing (`coalesce_deltas_per_poll`), mid-stream error parsing, and cancellation. Its `"auto"` protocol detects OpenAI Chat Completions / OpenUI Gateway, OpenAI Responses API (`response.output_text.delta`), and simple `{"delta": "..."}` SSE streams automatically — and includes built-in provider presets (`PRESET_OPENUI_GATEWAY`, `PRESET_NEBIUS`, `PRESET_OPENAI`, `PRESET_OLLAMA`) plus `start_chat_completions(...)` for direct zero-backend LLM calls.
 
 ```gdscript
 @onready var sse: OpenUISSEClient = $OpenUISSEClient
@@ -185,11 +188,23 @@ func run_offline_demo(openui_code: String) -> void:
 	sse.start_mock_stream(openui_code, 18, 0.025)
 ```
 
-### 6. Export `openui-spec.json` for `@openuidev/lang-core`
+### 6. Pure-GDScript System Prompts & `openui-spec.json` Export
 
-Your backend generates the exact OpenUI Lang system prompt from Godot's exported `openui-spec.json`:
+Generate byte-for-byte `@openuidev/lang-core`-identical system prompts **directly inside Godot (no Node.js required)**, or export `openui-spec.json` for a server backend:
 
-- **Godot Editor:** Enable the plugin and click **Project → Tools → Export OpenUI Library Spec...** (`res://openui-spec.json`).
+- **Pure GDScript (`OpenUIPrompt`):**
+  ```gdscript
+  var lib := OpenUIStandardLibrary.create()
+  var system_prompt := OpenUIPrompt.generate(lib, {
+  	"bindings": true,
+  	"builtinFunctions": true,
+  	"editMode": true,
+  })
+  # Or OpenUI Gateway cloud config payload (]]>openui:config):
+  var cloud_prompt := OpenUIPrompt.generate_cloud_config(lib)
+  ```
+- **Godot Editor Live Preview Dock:** Enable the **OpenUI** plugin to unlock the **OpenUI Preview** bottom dock — edit OpenUI Lang live with syntax highlighting, switch presets, replay chunk-by-chunk streams with shimmer skeletons, apply sample edit patches, toggle Dark/Light themes, and inspect Diagnostics + `$state JSON`.
+- **Godot Editor Spec Export:** Click **Project → Tools → Export OpenUI Library Spec...** (`res://openui-spec.json`).
 - **Headless CLI:**
   ```bash
   godot --headless --path . --script res://tests/export_spec.gd -- examples/server/openui-spec.json
@@ -293,18 +308,19 @@ Configure **either** provider in `examples/server/.env` (or leave both blank to 
 
 ---
 
-## Built-in Standard Component Library (59 Components)
+## Built-in Standard Component Library (88 Components)
 
-`OpenUIStandardLibrary.create()` registers **59 native Godot 4 components** (45 primary controls + 14 structured sub-components) across **6 prompt groups**, with `root = "Stack"`:
+`OpenUIStandardLibrary.create()` registers **88 native Godot 4 components** (65 primary controls + 23 structured sub-components) across **7 prompt groups**, with `root = "Stack"`, achieving full parity across `@openuidev/react-ui`'s `openuiLibrary` and `openuiChatLibrary` (plus `Badge` and `Metric`):
 
 | Group | Count | Primary Components | Structured Sub-Components |
 | --- | :---: | --- | --- |
-| **Layout** | 10 | `Stack`, `Card`, `Tabs`, `Accordion`, `Steps`, `Modal`, `Separator` | `TabItem`, `AccordionItem`, `StepsItem` |
-| **Content & Media** | 14 | `CardHeader`, `InlineHeader`, `TextContent`, `MarkDownRenderer`, `Callout`, `TextCallout`, `CodeBlock`, `Tag`, `Badge`, `TagBlock`, `Metric`, `Image`, `ImageBlock`, `Icon` | — |
+| **Layout** | 13 | `Stack`, `Card`, `Tabs`, `Accordion`, `Steps`, `Modal`, `Separator`, `Carousel`, `SectionBlock` | `TabItem`, `AccordionItem`, `StepsItem`, `SectionItem` |
+| **Content & Media** | 15 | `CardHeader`, `InlineHeader`, `TextContent`, `MarkDownRenderer`, `Callout`, `TextCallout`, `CodeBlock`, `Tag`, `Badge`, `TagBlock`, `Metric`, `Image`, `ImageBlock`, `ImageGallery`, `Icon` | — |
 | **Buttons & Actions** | 3 | `Button`, `Buttons`, `IconButton` | — |
-| **Forms & Inputs** | 17 | `Form`, `FormControl`, `Label`, `Input`, `TextArea`, `Select`, `Slider`, `CheckBoxGroup`, `RadioGroup`, `SwitchGroup`, `Chips`, `DatePicker` | `SelectItem`, `CheckBoxItem`, `RadioItem`, `SwitchItem`, `ChipItem` |
-| **Data & Tables** | 5 | `Table`, `EntityList`, `ListBlock` | `Col`, `ListItem` |
-| **Charts** *(native `_draw()`)* | 10 | `BarChart`, `HorizontalBarChart`, `LineChart`, `AreaChart`, `PieChart`, `ScatterChart` | `Series`, `Slice`, `ScatterSeries`, `Point` |
+| **Forms & Inputs** | 21 | `Form`, `FormControl`, `Label`, `Input`, `TextArea`, `Select`, `Slider`, `CheckBoxGroup`, `RadioGroup`, `SwitchGroup`, `Chips`, `DatePicker` *(clickable calendar popup)*, `FollowUpBlock`, `OptionCards` | `SelectItem`, `CheckBoxItem`, `RadioItem`, `SwitchItem`, `ChipItem`, `FollowUpItem`, `OptionCard` |
+| **Data & Tables** | 6 | `Table`, `EditableTable`, `EntityList`, `ListBlock` | `Col`, `ListItem` |
+| **Charts** *(native `_draw()`)* | 13 | `BarChart`, `HorizontalBarChart`, `LineChart`, `AreaChart`, `PieChart`, `ScatterChart`, `RadarChart`, `RadialChart`, `SingleStackedBarChart` | `Series`, `Slice`, `ScatterSeries`, `Point` |
+| **Structured Cards** | 17 | `SnippetCardBlock`, `OverviewCardBlock`, `ContextCardBlock`, `CompositeCardBlock`, `VisualCardBlock`, `Text`, `BoldText`, `IconText`, `ImageText`, `ImageTextLarge`, `MetricIndicatorInline`, `MetricIndicatorWithStrikethrough` | `SnippetCardItem`, `OverviewCardItem`, `ContextCardItem`, `CompositeCardItem`, `VisualCardItem` |
 
 ### Language & Runtime Built-ins Included
 
@@ -315,9 +331,31 @@ Configure **either** provider in `examples/server/.env` (or leave both blank to 
 
 ---
 
+## Streaming Performance Benchmark
+
+Reproduce the headless streaming benchmark locally (6,830-byte / 81-line dashboard rendering **332 live Godot Controls** across **296 streaming deltas** of max 38 chars, 1 warmup + 7 measured runs in Direct per-delta and real localhost HTTP SSE 8-delta burst modes):
+
+```bash
+godot --headless --path . --script res://tests/bench_stream.gd
+```
+
+Measured on Apple Silicon ARM64 (Godot `4.7.2-stable`, headless, 0 parse/runtime/SSE errors):
+
+| Metric | p50 (ms) | p95 (ms) | Mean (ms) |
+| --- | :---: | :---: | :---: |
+| Direct time to first `Control` | **0.281** | 0.334 | 0.287 |
+| Direct push + evaluate + reconcile / delta | **0.835** | 2.197 | 1.006 |
+| Direct full stream wall time (all 296 deltas) | **295.8** | 402.2 | 313.1 |
+| Direct `finish_stream()` settle pass | **14.90** | 17.79 | 15.28 |
+| Real localhost HTTP SSE time to first `Control` | **1.676** | 2.718 | 1.796 |
+| SSE ingest + reconcile / burst (8 coalesced deltas) | **1.932** | 6.200 | 2.645 |
+| SSE amortized latency / delta within burst | **0.241** | 0.775 | 0.331 |
+
+---
+
 ## Running the Conformance & Verification Suite
 
-Run the entire 7-step verification suite in one command:
+Run the entire 9-step verification suite in one command:
 
 ```bash
 ./tests/run_all.sh
@@ -338,9 +376,12 @@ Verify true copy-one-folder installability in an isolated `/tmp` Godot project c
 | Streaming Fuzz, Protocol & Adversarial | `godot --headless --path . --script res://tests/run_streaming_fuzz.gd` | **7,281/7,281** assertions (231 stream runs + 35-level DAG + ReDoS) |
 | Runtime Reconciler, Queries, Forms & Security | `godot --headless --path . --script res://tests/run_runtime_tests.gd` | **17/17** passed |
 | SSE Client, Theme Tokens & Native Charts | `godot --headless --path . --script res://tests/run_sse_integration.gd` | **61/61** passed |
-| Spec Export (`openui-spec.json`) | `godot --headless --path . --script res://tests/export_spec.gd` | **59** components, **60** `$defs`, **6** groups |
+| Pure-GDScript Prompt, Cloud Config & SSE Presets | `godot --headless --path . --script res://tests/run_prompt_tests.gd` | **36/36** passed (byte-for-byte `@openuidev/lang-core` parity) |
+| 88 Controls, Extra Charts, Calendar, Shimmer & Editor Dock | `godot --headless --path . --script res://tests/run_extra_widgets.gd` | **7/7** suites passed (all 88 controls dark + light) |
+| Spec Export (`openui-spec.json`) | `godot --headless --path . --script res://tests/export_spec.gd` | **88** components, **89** `$defs`, **7** groups |
 | `@openuidev/lang-core` Prompt & Parser Parity | `node tests/verify_prompt_parity.mjs examples/server/openui-spec.json` | **12/12** passed (local + Gateway `cloud: true`) |
-| Clean Copy-One-Folder Install | `./tests/test_clean_install.sh` | **23/23** smoke checks passed (0 cold-import errors) |
+| Headless Streaming Latency Benchmark | `godot --headless --path . --script res://tests/bench_stream.gd` | **332** Controls · **0.835 ms** p50 direct · **0.241 ms** p50 SSE/delta |
+| Clean Copy-One-Folder Install | `./tests/test_clean_install.sh` | **25/25** smoke checks passed (0 cold-import errors) |
 | Game & Demo Visual Verification | `godot --headless --path . --script res://tests/capture_game_screenshots.gd` | **7/7** game consoles · **0** errors |
 
 ---

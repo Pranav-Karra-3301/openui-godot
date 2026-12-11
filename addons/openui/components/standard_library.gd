@@ -1,9 +1,9 @@
 class_name OpenUIStandardLibrary
 extends RefCounted
 ## Standard Native Godot 4 Component Library for OpenUI Lang 1.0/1.1.
-## Registers 59 components (45 primary + 14 structured sub-components) aligned with
-## @openuidev/react-ui's openuiLibrary, with root = "Stack", reactive $binding schemas,
-## validation rules, component groups, and native Godot Control factories.
+## Registers 88 components (100% parity with all 86 @openuidev/react-ui components
+## across openuiLibrary & openuiChatLibrary, plus Badge & Metric), with root = "Stack",
+## reactive $binding schemas, validation rules, 7 prompt groups, and native Godot Controls.
 
 # Layout
 const _DataItem = preload("res://addons/openui/components/layout/openui_data_item.gd")
@@ -14,6 +14,8 @@ const _Accordion = preload("res://addons/openui/components/layout/openui_accordi
 const _Steps = preload("res://addons/openui/components/layout/openui_steps.gd")
 const _Modal = preload("res://addons/openui/components/layout/openui_modal.gd")
 const _Separator = preload("res://addons/openui/components/layout/openui_separator.gd")
+const _Carousel = preload("res://addons/openui/components/layout/openui_carousel.gd")
+const _SectionBlock = preload("res://addons/openui/components/layout/openui_section_block.gd")
 
 # Content & Media
 const _CardHeader = preload("res://addons/openui/components/content/openui_card_header.gd")
@@ -27,12 +29,15 @@ const _Tag = preload("res://addons/openui/components/content/openui_tag.gd")
 const _TagBlock = preload("res://addons/openui/components/content/openui_tag_block.gd")
 const _Metric = preload("res://addons/openui/components/content/openui_metric.gd")
 const _Image = preload("res://addons/openui/components/content/openui_image.gd")
+const _ImageGallery = preload("res://addons/openui/components/content/openui_image_gallery.gd")
 const _Icon = preload("res://addons/openui/components/content/openui_icon.gd")
+const _CardBlocks = preload("res://addons/openui/components/content/openui_card_blocks.gd")
 
 # Buttons & Forms
 const _Button = preload("res://addons/openui/components/forms/openui_button.gd")
 const _Buttons = preload("res://addons/openui/components/forms/openui_buttons.gd")
 const _IconButton = preload("res://addons/openui/components/forms/openui_icon_button.gd")
+const _FollowUpBlock = preload("res://addons/openui/components/forms/openui_follow_up_block.gd")
 const _Form = preload("res://addons/openui/components/forms/openui_form.gd")
 const _FormControl = preload("res://addons/openui/components/forms/openui_form_control.gd")
 const _Label = preload("res://addons/openui/components/forms/openui_label.gd")
@@ -44,10 +49,12 @@ const _CheckBoxGroup = preload("res://addons/openui/components/forms/openui_chec
 const _RadioGroup = preload("res://addons/openui/components/forms/openui_radio_group.gd")
 const _SwitchGroup = preload("res://addons/openui/components/forms/openui_switch_group.gd")
 const _Chips = preload("res://addons/openui/components/forms/openui_chips.gd")
+const _OptionCards = preload("res://addons/openui/components/forms/openui_option_cards.gd")
 const _DatePicker = preload("res://addons/openui/components/forms/openui_date_picker.gd")
 
 # Data & Tables
 const _Table = preload("res://addons/openui/components/data/openui_table.gd")
+const _EditableTable = preload("res://addons/openui/components/data/openui_editable_table.gd")
 const _EntityList = preload("res://addons/openui/components/data/openui_entity_list.gd")
 const _ListBlock = preload("res://addons/openui/components/data/openui_list_block.gd")
 
@@ -77,22 +84,37 @@ static func _entity_row_schema(opts: Dictionary = {}) -> Dictionary:
 	}, ["left", "right"], opts)
 
 
+static func _metric_trend_schema(opts: Dictionary = {}) -> Dictionary:
+	return OpenUILibrary.prop_object({
+		"direction": OpenUILibrary.prop_enum(["up", "down"]),
+		"value": OpenUILibrary.prop_number(),
+	}, ["direction", "value"], opts)
+
+
 static func _sub_components() -> Array:
 	return [
 		"TabItem",
 		"AccordionItem",
 		"StepsItem",
+		"SectionItem",
+		"FollowUpItem",
 		"SelectItem",
 		"CheckBoxItem",
 		"RadioItem",
 		"SwitchItem",
 		"ChipItem",
+		"OptionCard",
 		"Col",
 		"ListItem",
 		"Series",
 		"Slice",
 		"ScatterSeries",
 		"Point",
+		"SnippetCardItem",
+		"OverviewCardItem",
+		"ContextCardItem",
+		"CompositeCardItem",
+		"VisualCardItem",
 	]
 
 
@@ -214,6 +236,34 @@ static func create() -> OpenUILibrary:
 			"decorative": OpenUILibrary.prop_boolean({ "optional": true }),
 		},
 		"factory": func() -> Control: return _Separator.new(),
+	})
+
+	lib.define_component("Carousel", {
+		"description": 'Horizontal card slide viewer. Pass an array of slides where each slide is an array of components: Carousel([[t1, img1], [t2, img2]], "card").',
+		"props": {
+			"children": OpenUILibrary.prop_array(OpenUILibrary.prop_children([], { "exclude": sub_comps })),
+			"variant": OpenUILibrary.prop_enum(["card", "sunk"], { "optional": true }),
+		},
+		"factory": func() -> Control: return _Carousel.new(),
+	})
+
+	lib.define_component("SectionBlock", {
+		"description": "Multi-open foldable (or flat when isFoldable=false) section container of SectionItem entries.",
+		"props": {
+			"sections": OpenUILibrary.prop_array(OpenUILibrary.prop_component("SectionItem")),
+			"isFoldable": OpenUILibrary.prop_boolean({ "optional": true, "default": true }),
+		},
+		"factory": func() -> Control: return _SectionBlock.new(),
+	})
+
+	lib.define_component("SectionItem", {
+		"description": "One collapsible or flat section inside SectionBlock: unique value id, trigger heading, and content component array.",
+		"props": {
+			"value": OpenUILibrary.prop_string(),
+			"trigger": OpenUILibrary.prop_string(),
+			"content": OpenUILibrary.prop_children([], { "exclude": sub_comps }),
+		},
+		"factory": _data_item_factory,
 	})
 
 	# ==========================================================================
@@ -348,6 +398,18 @@ static func create() -> OpenUILibrary:
 		"factory": func() -> Control: return _Image.new(),
 	})
 
+	lib.define_component("ImageGallery", {
+		"description": "Responsive 2-3 column gallery grid of framed images ({ src, alt?, details? }) with expandable inline lightbox preview.",
+		"props": {
+			"images": OpenUILibrary.prop_array(OpenUILibrary.prop_object({
+				"src": OpenUILibrary.prop_string(),
+				"alt": OpenUILibrary.prop_string({ "optional": true }),
+				"details": OpenUILibrary.prop_string({ "optional": true }),
+			}, ["src"])),
+		},
+		"factory": func() -> Control: return _ImageGallery.new(),
+	})
+
 	lib.define_component("Icon", {
 		"description": "Compact icon glyph by kebab-case name (e.g. check, plus, search, settings).",
 		"props": {
@@ -394,6 +456,22 @@ static func create() -> OpenUILibrary:
 		"factory": func() -> Control: return _IconButton.new(),
 	})
 
+	lib.define_component("FollowUpBlock", {
+		"description": "Wrapping row of clickable pill follow-up suggestions placed at the end of a response.",
+		"props": {
+			"items": OpenUILibrary.prop_array(OpenUILibrary.prop_component("FollowUpItem")),
+		},
+		"factory": func() -> Control: return _FollowUpBlock.new(),
+	})
+
+	lib.define_component("FollowUpItem", {
+		"description": "Single clickable follow-up suggestion inside FollowUpBlock — sends text as user action.",
+		"props": {
+			"text": OpenUILibrary.prop_string(),
+		},
+		"factory": _data_item_factory,
+	})
+
 	# ==========================================================================
 	# 4. Forms & Inputs
 	# ==========================================================================
@@ -424,6 +502,7 @@ static func create() -> OpenUILibrary:
 				OpenUILibrary.prop_component("RadioGroup"),
 				OpenUILibrary.prop_component("SwitchGroup"),
 				OpenUILibrary.prop_component("Chips"),
+				OpenUILibrary.prop_component("OptionCards"),
 			]),
 			"hint": OpenUILibrary.prop_string({ "optional": true }),
 		},
@@ -605,6 +684,43 @@ static func create() -> OpenUILibrary:
 		"factory": _data_item_factory,
 	})
 
+	lib.define_component("OptionCards", {
+		"description": 'Responsive grid of selectable visual OptionCard cards ("single" | "multiple") with form validation and reactive $value support.',
+		"props": {
+			"name": OpenUILibrary.prop_string(),
+			"type": OpenUILibrary.prop_enum(["single", "multiple"], { "optional": true, "default": "single" }),
+			"items": OpenUILibrary.prop_array(OpenUILibrary.prop_component("OptionCard"), { "optional": true, "default": [] }),
+			"rules": rules_prop,
+			"defaultValue": OpenUILibrary.prop_union([
+				OpenUILibrary.prop_string(),
+				OpenUILibrary.prop_array(OpenUILibrary.prop_string()),
+			], { "optional": true }),
+			"value": OpenUILibrary.prop_reactive(
+				OpenUILibrary.prop_union([
+					OpenUILibrary.prop_string(),
+					OpenUILibrary.prop_array(OpenUILibrary.prop_string()),
+				]),
+				{ "optional": true }
+			),
+		},
+		"factory": func() -> Control: return _OptionCards.new(),
+	})
+
+	lib.define_component("OptionCard", {
+		"description": "One selectable visual card inside OptionCards with value, title, optional subtitle, and optional Icon or Image topContent.",
+		"props": {
+			"value": OpenUILibrary.prop_string(),
+			"title": OpenUILibrary.prop_string(),
+			"subtitle": OpenUILibrary.prop_string({ "optional": true }),
+			"topContent": OpenUILibrary.prop_union([
+				OpenUILibrary.prop_component("Icon"),
+				OpenUILibrary.prop_component("Image"),
+			], { "optional": true }),
+			"disabled": OpenUILibrary.prop_boolean({ "optional": true }),
+		},
+		"factory": _data_item_factory,
+	})
+
 	lib.define_component("DatePicker", {
 		"description": 'ISO YYYY-MM-DD date picker supporting "single" or "range" mode with quick-pick pills.',
 		"props": {
@@ -635,6 +751,31 @@ static func create() -> OpenUILibrary:
 			"type": OpenUILibrary.prop_enum(["string", "number", "action"], { "optional": true }),
 		},
 		"factory": _data_item_factory,
+	})
+
+	lib.define_component("EditableTable", {
+		"description": "Spreadsheet-like inline editable grid (text, number, date-single, select, url columns) with dirty cell counter, Reset, and Save Changes submission.",
+		"props": {
+			"name": OpenUILibrary.prop_string({ "optional": true, "default": "" }),
+			"columns": OpenUILibrary.prop_array(OpenUILibrary.prop_object({
+				"type": OpenUILibrary.prop_enum(["text", "number", "date-single", "select", "url"]),
+				"key": OpenUILibrary.prop_string({ "optional": true, "default": "default" }),
+				"header": OpenUILibrary.prop_string({ "optional": true, "default": "" }),
+				"width": OpenUILibrary.prop_number({ "optional": true }),
+				"options": OpenUILibrary.prop_array(OpenUILibrary.prop_object({
+					"value": OpenUILibrary.prop_string(),
+					"label": OpenUILibrary.prop_string(),
+				}, ["value", "label"]), { "optional": true }),
+			}, ["type"]), { "optional": true, "default": [] }),
+			"data": OpenUILibrary.prop_array(OpenUILibrary.prop_object({
+				"id": OpenUILibrary.prop_string(),
+				"values": OpenUILibrary.prop_array(OpenUILibrary.prop_union([
+					OpenUILibrary.prop_string(),
+					OpenUILibrary.prop_number(),
+				])),
+			}, ["id", "values"]), { "optional": true, "default": [] }),
+		},
+		"factory": func() -> Control: return _EditableTable.new(),
 	})
 
 	lib.define_component("EntityList", {
@@ -757,6 +898,42 @@ static func create() -> OpenUILibrary:
 		"factory": _Charts.create_scatter_chart,
 	})
 
+	lib.define_component("RadarChart", {
+		"description": "Spider/web radar chart comparing multiple variables across one or more Series.",
+		"props": {
+			"labels": OpenUILibrary.prop_array(OpenUILibrary.prop_string()),
+			"series": OpenUILibrary.prop_array(OpenUILibrary.prop_component("Series")),
+			"height": OpenUILibrary.prop_number({ "optional": true }),
+		},
+		"factory": _Charts.make_radar_chart,
+	})
+
+	lib.define_component("RadialChart", {
+		"description": "Concentric radial bar chart; pass plucked arrays RadialChart(labels, values) or Slice items.",
+		"props": {
+			"labels": OpenUILibrary.prop_union([
+				OpenUILibrary.prop_array(OpenUILibrary.prop_string()),
+				OpenUILibrary.prop_array(OpenUILibrary.prop_component("Slice")),
+			]),
+			"values": OpenUILibrary.prop_array(OpenUILibrary.prop_number(), { "optional": true }),
+			"height": OpenUILibrary.prop_number({ "optional": true }),
+		},
+		"factory": _Charts.make_radial_chart,
+	})
+
+	lib.define_component("SingleStackedBarChart", {
+		"description": "Single horizontal stacked proportion bar with legend; pass plucked arrays SingleStackedBarChart(labels, values) or Slice items.",
+		"props": {
+			"labels": OpenUILibrary.prop_union([
+				OpenUILibrary.prop_array(OpenUILibrary.prop_string()),
+				OpenUILibrary.prop_array(OpenUILibrary.prop_component("Slice")),
+			]),
+			"values": OpenUILibrary.prop_array(OpenUILibrary.prop_number(), { "optional": true }),
+			"height": OpenUILibrary.prop_number({ "optional": true }),
+		},
+		"factory": _Charts.make_single_stacked_bar_chart,
+	})
+
 	lib.define_component("Series", {
 		"description": "One 2D chart data series with category name and numeric values array (null allowed for gaps).",
 		"props": {
@@ -795,58 +972,328 @@ static func create() -> OpenUILibrary:
 	})
 
 	# ==========================================================================
+	# 7. Structured Cards & Inline Card Building Blocks
+	# ==========================================================================
+	var gap_prop := OpenUILibrary.prop_union([
+		OpenUILibrary.prop_number(),
+		OpenUILibrary.prop_string(),
+	], { "optional": true })
+	var trend_prop := _metric_trend_schema({ "optional": true })
+
+	lib.define_component("Text", {
+		"description": "Inline plain text line with optional subtext. variant='number' uses tabular styling; subtextVariant='metric' colors +/- deltas green/red.",
+		"props": {
+			"variant": OpenUILibrary.prop_enum(["text", "number"], { "optional": true, "default": "text" }),
+			"value": OpenUILibrary.prop_string(),
+			"subtext": OpenUILibrary.prop_string({ "optional": true }),
+			"subtextVariant": OpenUILibrary.prop_enum(["text", "number", "metric"], { "optional": true, "default": "text" }),
+			"size": OpenUILibrary.prop_enum(["xs", "sm", "md", "lg"], { "optional": true, "default": "sm" }),
+		},
+		"factory": _CardBlocks.make_text,
+	})
+
+	lib.define_component("BoldText", {
+		"description": "Inline bold text line with optional subtext. variant='number' uses tabular styling; subtextVariant='metric' colors +/- deltas green/red.",
+		"props": {
+			"variant": OpenUILibrary.prop_enum(["text", "number"], { "optional": true, "default": "text" }),
+			"value": OpenUILibrary.prop_string(),
+			"subtext": OpenUILibrary.prop_string({ "optional": true }),
+			"subtextVariant": OpenUILibrary.prop_enum(["text", "number", "metric"], { "optional": true, "default": "text" }),
+			"size": OpenUILibrary.prop_enum(["xs", "sm", "md", "lg"], { "optional": true, "default": "sm" }),
+		},
+		"factory": _CardBlocks.make_bold_text,
+	})
+
+	lib.define_component("IconText", {
+		"description": "Icon badge with title and optional subtitle in horizontal or vertical layout.",
+		"props": {
+			"icon": icon_prop_req,
+			"iconVariant": OpenUILibrary.prop_enum(["neutral", "info", "success", "warning", "danger", "inverted", "filled", "soft"], { "optional": true, "default": "neutral" }),
+			"iconSize": OpenUILibrary.prop_enum(["xs", "s", "m", "l", "xl", "sm", "md", "lg"], { "optional": true, "default": "m" }),
+			"title": OpenUILibrary.prop_string(),
+			"subtitle": OpenUILibrary.prop_string({ "optional": true }),
+			"bold": OpenUILibrary.prop_boolean({ "optional": true, "default": false }),
+			"layout": OpenUILibrary.prop_enum(["horizontal", "vertical"], { "optional": true, "default": "horizontal" }),
+		},
+		"factory": _CardBlocks.make_icon_text,
+	})
+
+	lib.define_component("ImageText", {
+		"description": "Small square thumbnail/avatar with title and optional subtitle.",
+		"props": {
+			"src": OpenUILibrary.prop_string(),
+			"alt": OpenUILibrary.prop_string({ "optional": true }),
+			"title": OpenUILibrary.prop_string(),
+			"subtitle": OpenUILibrary.prop_string({ "optional": true }),
+			"bold": OpenUILibrary.prop_boolean({ "optional": true, "default": false }),
+			"layout": OpenUILibrary.prop_enum(["horizontal", "vertical"], { "optional": true, "default": "horizontal" }),
+			"imageSize": OpenUILibrary.prop_number({ "optional": true }),
+		},
+		"factory": _CardBlocks.make_image_text,
+	})
+
+	lib.define_component("ImageTextLarge", {
+		"description": "Full-width banner image above a bold title and optional subtitle.",
+		"props": {
+			"src": OpenUILibrary.prop_string(),
+			"alt": OpenUILibrary.prop_string({ "optional": true }),
+			"title": OpenUILibrary.prop_string(),
+			"subtitle": OpenUILibrary.prop_string({ "optional": true }),
+			"bold": OpenUILibrary.prop_boolean({ "optional": true, "default": false }),
+		},
+		"factory": _CardBlocks.make_image_text_large,
+	})
+
+	lib.define_component("MetricIndicatorInline", {
+		"description": "Headline metric value with optional +/- percentage trend pill and inline subtext.",
+		"props": {
+			"value": OpenUILibrary.prop_string(),
+			"subtext": OpenUILibrary.prop_string({ "optional": true }),
+			"trend": trend_prop,
+		},
+		"factory": _CardBlocks.make_metric_indicator_inline,
+	})
+
+	lib.define_component("MetricIndicatorWithStrikethrough", {
+		"description": "Headline metric value with optional struck-through previousValue, +/- trend pill, and subtext below.",
+		"props": {
+			"value": OpenUILibrary.prop_string(),
+			"subtext": OpenUILibrary.prop_string({ "optional": true }),
+			"previousValue": OpenUILibrary.prop_string({ "optional": true }),
+			"trend": trend_prop,
+		},
+		"factory": _CardBlocks.make_metric_indicator_strikethrough,
+	})
+
+	lib.define_component("SnippetCardBlock", {
+		"description": "Responsive 2-per-row grid of compact label/value SnippetCardItem cards; optional block action makes every card clickable.",
+		"props": {
+			"items": OpenUILibrary.prop_array(OpenUILibrary.prop_component("SnippetCardItem")),
+			"layout": OpenUILibrary.prop_enum(["grid"], { "optional": true, "default": "grid" }),
+			"responsive": OpenUILibrary.prop_boolean({ "optional": true, "default": true }),
+			"action": OpenUILibrary.prop_action({ "optional": true }),
+			"gap": gap_prop,
+		},
+		"factory": _CardBlocks.make_snippet_card_block,
+	})
+
+	lib.define_component("SnippetCardItem", {
+		"description": "One compact row card inside SnippetCardBlock: lhs (IconText | ImageText) and optional rhs (Text | BoldText).",
+		"props": {
+			"id": OpenUILibrary.prop_string({ "optional": true }),
+			"lhs": OpenUILibrary.prop_union([
+				OpenUILibrary.prop_component("IconText"),
+				OpenUILibrary.prop_component("ImageText"),
+			]),
+			"rhs": OpenUILibrary.prop_union([
+				OpenUILibrary.prop_component("Text"),
+				OpenUILibrary.prop_component("BoldText"),
+			], { "optional": true }),
+		},
+		"factory": _data_item_factory,
+	})
+
+	lib.define_component("OverviewCardBlock", {
+		"description": 'Grid or carousel of KPI OverviewCardItem cards (heading on top, MetricIndicatorInline below); optional action makes cards clickable.',
+		"props": {
+			"items": OpenUILibrary.prop_array(OpenUILibrary.prop_component("OverviewCardItem")),
+			"layout": OpenUILibrary.prop_enum(["grid", "carousel"], { "optional": true, "default": "grid" }),
+			"responsive": OpenUILibrary.prop_boolean({ "optional": true, "default": true }),
+			"action": OpenUILibrary.prop_action({ "optional": true }),
+			"gap": gap_prop,
+		},
+		"factory": _CardBlocks.make_overview_card_block,
+	})
+
+	lib.define_component("OverviewCardItem", {
+		"description": "One KPI card inside OverviewCardBlock: top (IconText | ImageText | Text) and optional bottom MetricIndicatorInline.",
+		"props": {
+			"id": OpenUILibrary.prop_string({ "optional": true }),
+			"top": OpenUILibrary.prop_union([
+				OpenUILibrary.prop_component("IconText"),
+				OpenUILibrary.prop_component("ImageText"),
+				OpenUILibrary.prop_component("Text"),
+			]),
+			"bottom": OpenUILibrary.prop_component("MetricIndicatorInline", { "optional": true }),
+		},
+		"factory": _data_item_factory,
+	})
+
+	lib.define_component("ContextCardBlock", {
+		"description": "Grid or carousel of summary ContextCardItem cards with title/Tag, markdown body, and optional gray tint or background image.",
+		"props": {
+			"items": OpenUILibrary.prop_array(OpenUILibrary.prop_component("ContextCardItem")),
+			"layout": OpenUILibrary.prop_enum(["grid", "carousel"], { "optional": true, "default": "grid" }),
+			"responsive": OpenUILibrary.prop_boolean({ "optional": true, "default": true }),
+			"action": OpenUILibrary.prop_action({ "optional": true }),
+			"gap": gap_prop,
+		},
+		"factory": _CardBlocks.make_context_card_block,
+	})
+
+	lib.define_component("ContextCardItem", {
+		"description": "One summary card inside ContextCardBlock: title (string or Tag), optional markdown body, optional bgColor ('gray') or bgImageSrc.",
+		"props": {
+			"id": OpenUILibrary.prop_string({ "optional": true }),
+			"title": OpenUILibrary.prop_union([
+				OpenUILibrary.prop_string(),
+				OpenUILibrary.prop_component("Tag"),
+			]),
+			"body": OpenUILibrary.prop_string({ "optional": true }),
+			"bgColor": OpenUILibrary.prop_enum(["gray"], { "optional": true }),
+			"bgImageSrc": OpenUILibrary.prop_string({ "optional": true }),
+			"bgImageAlt": OpenUILibrary.prop_string({ "optional": true }),
+		},
+		"factory": _data_item_factory,
+	})
+
+	lib.define_component("CompositeCardBlock", {
+		"description": "Two-per-row grid or carousel of rich CompositeCardItem cards with header, stacked body content, and optional price/button footer.",
+		"props": {
+			"items": OpenUILibrary.prop_array(OpenUILibrary.prop_component("CompositeCardItem")),
+			"layout": OpenUILibrary.prop_enum(["grid", "carousel"], { "optional": true, "default": "grid" }),
+			"responsive": OpenUILibrary.prop_boolean({ "optional": true, "default": true }),
+			"action": OpenUILibrary.prop_action({ "optional": true }),
+			"gap": gap_prop,
+		},
+		"factory": _CardBlocks.make_composite_card_block,
+	})
+
+	lib.define_component("CompositeCardItem", {
+		"description": "One rich card inside CompositeCardBlock: optional header, stacked body array (text, metrics, charts, lists, tags), and optional { price?, button? } footer.",
+		"props": {
+			"id": OpenUILibrary.prop_string({ "optional": true }),
+			"header": OpenUILibrary.prop_union([
+				OpenUILibrary.prop_component("IconText"),
+				OpenUILibrary.prop_component("ImageText"),
+				OpenUILibrary.prop_component("ImageTextLarge"),
+				OpenUILibrary.prop_component("Text"),
+				OpenUILibrary.prop_component("Image"),
+			], { "optional": true }),
+			"body": OpenUILibrary.prop_array(OpenUILibrary.prop_union([
+				OpenUILibrary.prop_component("Text"),
+				OpenUILibrary.prop_component("BoldText"),
+				OpenUILibrary.prop_component("MetricIndicatorInline"),
+				OpenUILibrary.prop_component("IconText"),
+				OpenUILibrary.prop_component("Image"),
+				OpenUILibrary.prop_component("AreaChart"),
+				OpenUILibrary.prop_component("BarChart"),
+				OpenUILibrary.prop_component("LineChart"),
+				OpenUILibrary.prop_component("ListBlock"),
+				OpenUILibrary.prop_component("TagBlock"),
+				OpenUILibrary.prop_component("EntityList"),
+			]), { "optional": true, "default": [] }),
+			"footer": OpenUILibrary.prop_object({
+				"price": OpenUILibrary.prop_union([
+					OpenUILibrary.prop_component("BoldText"),
+					OpenUILibrary.prop_component("MetricIndicatorWithStrikethrough"),
+				], { "optional": true }),
+				"button": OpenUILibrary.prop_component("Button", { "optional": true }),
+			}, [], { "optional": true }),
+		},
+		"factory": _data_item_factory,
+	})
+
+	lib.define_component("VisualCardBlock", {
+		"description": "Grid or carousel of photo-first VisualCardItem cards with cover image, optional Tag overlay, and BoldText caption panel.",
+		"props": {
+			"items": OpenUILibrary.prop_array(OpenUILibrary.prop_component("VisualCardItem")),
+			"layout": OpenUILibrary.prop_enum(["grid", "carousel"], { "optional": true, "default": "grid" }),
+			"responsive": OpenUILibrary.prop_boolean({ "optional": true, "default": true }),
+			"action": OpenUILibrary.prop_action({ "optional": true }),
+			"gap": gap_prop,
+		},
+		"factory": _CardBlocks.make_visual_card_block,
+	})
+
+	lib.define_component("VisualCardItem", {
+		"description": "One photo-first card inside VisualCardBlock: BoldText body, optional id, bgImageSrc, Tag, and bgImageAlt.",
+		"props": {
+			"body": OpenUILibrary.prop_component("BoldText"),
+			"id": OpenUILibrary.prop_string({ "optional": true }),
+			"bgImageSrc": OpenUILibrary.prop_string({ "optional": true }),
+			"tag": OpenUILibrary.prop_component("Tag", { "optional": true }),
+			"bgImageAlt": OpenUILibrary.prop_string({ "optional": true }),
+		},
+		"factory": _data_item_factory,
+	})
+
+	# ==========================================================================
 	# Component Groups (for System Prompt Generation)
 	# ==========================================================================
 	lib.add_group("Layout", [
 		"Stack", "Card", "Tabs", "TabItem", "Accordion", "AccordionItem",
+		"SectionBlock", "SectionItem", "Carousel",
 		"Steps", "StepsItem", "Modal", "Separator",
 	], [
 		'- Use Stack([children], "row", "m") for side-by-side KPIs or controls; add wrap=true for grids.',
 		'- Modal("Title", $showModal, [content]) — $showModal is a reactive boolean; close button / Escape sets it false.',
-		"- Tabs switches views without needing a $variable.",
+		"- Tabs switches views without needing a $variable; SectionBlock allows multiple open sections (or set isFoldable=false for flat sections).",
+		"- Carousel takes an array of slides, where each slide is an array of components with consistent structure.",
 	])
 
 	lib.add_group("Content & Media", [
 		"CardHeader", "InlineHeader", "TextContent", "MarkDownRenderer",
 		"Callout", "TextCallout", "CodeBlock", "Tag", "Badge", "TagBlock",
-		"Metric", "Image", "ImageBlock", "Icon",
+		"Metric", "Image", "ImageBlock", "ImageGallery", "Icon",
 	], [
 		'- Use Metric("Label", "$284K", "+18.4%", "up") inside row Stacks for clean KPI strips.',
 		'- Callout("success", "Saved", "Done.", $showToast) auto-dismisses when bound to a $boolean.',
-		"- Note argument order: Image(alt, src?) vs ImageBlock(src, alt?).",
+		"- Note argument order: Image(alt, src?) vs ImageBlock(src, alt?). Use ImageGallery([{ src, alt, details }]) for expandable grids.",
 	])
 
 	lib.add_group("Buttons & Actions", [
-		"Button", "Buttons", "IconButton",
+		"Button", "Buttons", "IconButton", "FollowUpBlock", "FollowUpItem",
 	], [
 		'- Primary buttons inside a Form automatically validate required fields before executing @ToAssistant / @Run actions.',
 		'- Combine steps with Action([@Run(mut), @Run(q), @Reset($input)]).',
+		"- Place FollowUpBlock([FollowUpItem(...)]) at the end of conversational responses for clickable next-step suggestions.",
 	])
 
 	lib.add_group("Forms & Inputs", [
 		"Form", "FormControl", "Label", "Input", "TextArea",
 		"Select", "SelectItem", "Slider",
 		"CheckBoxGroup", "CheckBoxItem", "RadioGroup", "RadioItem",
-		"SwitchGroup", "SwitchItem", "Chips", "ChipItem", "DatePicker",
+		"SwitchGroup", "SwitchItem", "Chips", "ChipItem",
+		"OptionCards", "OptionCard", "DatePicker",
 	], [
 		"- Define each FormControl as its own top-level reference for smooth progressive streaming.",
 		"- Always pass a Buttons(...) reference as the 2nd argument to Form(name, buttons, fields).",
+		"- OptionCards presents larger selectable visual cards (title, subtitle, optional Icon/Image) for single or multi-select choices.",
 		"- Validation rules object supports: required, email, url, numeric, min, max, minLength, maxLength, pattern.",
 	])
 
 	lib.add_group("Data & Tables", [
-		"Table", "Col", "EntityList", "ListBlock", "ListItem",
+		"Table", "Col", "EditableTable", "EntityList", "ListBlock", "ListItem",
 	], [
 		'- Table is column-oriented: Table([Col("Name", rows.name), Col("Total", rows.total, "number")]).',
 		'- Styled or interactive cells: Col("Status", @Each(rows, "r", Tag(r.status, null, "sm", r.status == "open" ? "success" : "danger"))).',
+		"- EditableTable(name, columns, data) enables inline editing across text, number, date-single, select, and url columns with Save Changes.",
 	])
 
 	lib.add_group("Charts", [
-		"BarChart", "HorizontalBarChart", "LineChart", "AreaChart",
-		"PieChart", "ScatterChart", "Series", "Slice", "ScatterSeries", "Point",
+		"BarChart", "HorizontalBarChart", "LineChart", "AreaChart", "RadarChart",
+		"PieChart", "RadialChart", "SingleStackedBarChart",
+		"ScatterChart", "Series", "Slice", "ScatterSeries", "Point",
 	], [
 		'- 2D charts take category labels + Series array: LineChart(labels, [Series("Revenue", values)], "natural", "Month", "$K").',
-		'- PieChart takes plucked arrays PieChart(labels, values, "donut") or Slice items.',
+		'- RadarChart(labels, [Series("A", vals)]) compares multi-axis profiles.',
+		'- PieChart, RadialChart, and SingleStackedBarChart take plucked arrays (labels, values) or Slice items.',
+	])
+
+	lib.add_group("Structured Cards", [
+		"SnippetCardBlock", "SnippetCardItem",
+		"OverviewCardBlock", "OverviewCardItem",
+		"ContextCardBlock", "ContextCardItem",
+		"CompositeCardBlock", "CompositeCardItem",
+		"VisualCardBlock", "VisualCardItem",
+		"Text", "BoldText", "IconText", "ImageText", "ImageTextLarge",
+		"MetricIndicatorInline", "MetricIndicatorWithStrikethrough",
+	], [
+		"- Structured card blocks lay out 2+ uniform items in a responsive grid or carousel, with optional block-level clickable action passing item context.",
+		"- SnippetCardItem (lhs + rhs) for key/value facts; OverviewCardItem (top + MetricIndicatorInline) for KPIs; ContextCardItem for tinted summaries.",
+		"- CompositeCardItem (header + body[] + { price, button } footer) for rich product/plan cards; VisualCardItem (image + Tag + BoldText) for photo-first cards.",
+		"- Use Text, BoldText, IconText, ImageText, ImageTextLarge, and MetricIndicator* inside card items.",
 	])
 
 	return lib

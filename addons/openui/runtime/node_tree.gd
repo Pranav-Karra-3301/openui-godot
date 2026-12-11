@@ -10,6 +10,10 @@ const MAX_NODES: int = 10000
 const MAX_DEPTH: int = 128
 const MAX_WALK_STEPS: int = 200000
 const STRUCTURAL_EQ_BUDGET: int = 256
+const MAX_PENDING_SHIMMERS: int = 64
+const _SHIMMER_SHADER_PATH := "res://addons/openui/theme/openui_shimmer.gdshader"
+
+static var _shimmer_shader: Shader = null
 
 class ShadowNode extends RefCounted:
 	var key: String = ""
@@ -26,8 +30,13 @@ class ShadowNode extends RefCounted:
 	var last_form_scope: Variant = null
 	var last_store_version: int = -1
 	var last_query_loading: bool = false
+	var last_pending_placeholder: String = "omit"
+	var last_animate_placeholders: bool = true
+	var last_pending_refs_sig: String = ""
+	var last_global_pending_sig: String = ""
 	var subtree_reads_store: bool = false
 	var subtree_reads_query_loading: bool = false
+	var subtree_has_shimmers: bool = false
 	var child_slots: Dictionary = {} # slot_key: String -> Dictionary[child_key: String -> ShadowNode]
 	var slot_controls: Dictionary = {} # slot_key: String -> Array[Control]
 	var slot_containers: Dictionary = {} # slot_key: String -> int (container instance_id)
@@ -36,7 +45,11 @@ class ShadowNode extends RefCounted:
 	var subtree_node_count: int = 1
 	var subtree_limit_errors: Array = []
 
+var pending_placeholder: String = "omit" # "omit" | "shimmer"
+var animate_placeholders: bool = true
+
 var _root_shadow: ShadowNode = null
+var _root_shimmer_control: Control = null
 var _pass_node_count: int = 0
 var _pass_walk_steps: int = 0
 var _pass_depth: int = 0
@@ -45,6 +58,11 @@ var _reported_node_cap: bool = false
 var _reported_depth_cap: bool = false
 var _reported_walk_cap: bool = false
 var _active_touched_slots_stack: Array = [] # Stack of Dictionary[slot_key -> true]
+var _pending_refs_cache_code: String = ""
+var _pending_refs_cache_unres: String = ""
+var _pending_refs_by_stmt: Dictionary = {} # stmt_id: String -> Array[String]
+var _pass_pending_sig: String = ""
+var _pass_claimed_pending_stmts: Dictionary = {} # stmt_id: String -> String (slot_key)
 
 func get_root_shadow() -> ShadowNode:
 	return _root_shadow
@@ -74,13 +92,30 @@ func reconcile_root(
 	_reported_depth_cap = false
 	_reported_walk_cap = false
 	_active_touched_slots_stack.clear()
+	_pass_claimed_pending_stmts.clear()
 
 	if container == null or not is_instance_valid(container):
 		return null
 
+	var shimmer_active: bool = (pending_placeholder == "shimmer") and is_streaming
+	var pr: OpenUITypes.ParseResult = null
+	if shimmer_active and session != null and session.has_method("get_parse_result"):
+		pr = session.get_parse_result()
+	if shimmer_active and pr != null:
+		_refresh_pending_refs_map(pr)
+	else:
+		_pass_pending_sig = ""
+
 	if element == null:
-		clear()
+		if _root_shadow != null:
+			_detach_shadow_node(_root_shadow, false)
+			_root_shadow = null
+		if shimmer_active and pr != null and (not pr.unresolved.is_empty() or pr.incomplete):
+			return _ensure_root_shimmer(container, theme_tokens)
+		_detach_root_shimmer(false)
 		return null
+
+	_detach_root_shimmer(false)
 
 	var existing: ShadowNode = null
 	if _root_shadow != null and _root_shadow.type_name == element.type_name and is_instance_valid(_root_shadow.control):
@@ -156,6 +191,10 @@ func sync_children(
 			if not eid.is_empty():
 				id_counts[eid] = int(id_counts.get(eid, 0)) + 1
 
+	var shimmer_active: bool = (pending_placeholder == "shimmer") and is_streaming
+	var rendered_shimmer_refs: Dictionary = {}
+	var rendered_stmt_ids: Dictionary = {}
+
 	_pass_depth += 1
 	if _pass_depth > MAX_DEPTH:
 		_report_depth_limit(parent_shadow.type_name, slot_key)
@@ -171,6 +210,8 @@ func sync_children(
 				if not _charge_node(el.type_name):
 					break
 				var eid: String = el.statement_id if not el.statement_id.is_empty() else el.component_id
+				if not el.statement_id.is_empty():
+					rendered_stmt_ids[el.statement_id] = true
 				var child_key: String
 				if not eid.is_empty() and int(id_counts.get(eid, 0)) == 1:
 					child_key = "%s|sid:%s|%s" % [slot_key, eid, el.type_name]
@@ -198,6 +239,30 @@ func sync_children(
 						parent_shadow.subtree_reads_store = true
 					if shadow.subtree_reads_query_loading:
 						parent_shadow.subtree_reads_query_loading = true
+					if shadow.subtree_has_shimmers:
+						parent_shadow.subtree_has_shimmers = true
+			elif OpenUITypes.is_ast_node(item) and (item as OpenUITypes.AstNode).k == "Ph":
+				if shimmer_active:
+					if not _charge_node("__shimmer__"):
+						break
+					var ph_name: String = (item as OpenUITypes.AstNode).n
+					var ph_key: String = "%s|__shimmer_ph__|%s|%s" % [slot_key, path, ph_name]
+					var existing_ph: ShadowNode = prev_slot_map.get(ph_key, null)
+					if existing_ph != null and not is_instance_valid(existing_ph.control):
+						existing_ph = null
+					var shadow_ph: ShadowNode = _reconcile_shimmer(
+						existing_ph,
+						ph_key,
+						ph_name,
+						container,
+						theme_tokens
+					)
+					if shadow_ph != null and is_instance_valid(shadow_ph.control):
+						next_slot_map[ph_key] = shadow_ph
+						ordered_controls.append(shadow_ph.control)
+						if not ph_name.is_empty():
+							rendered_shimmer_refs[ph_name] = true
+						parent_shadow.subtree_has_shimmers = true
 			else:
 				var it: int = typeof(item)
 				if it == TYPE_STRING or it == TYPE_INT or it == TYPE_FLOAT or it == TYPE_BOOL:
@@ -217,6 +282,34 @@ func sync_children(
 					if shadow_s != null and is_instance_valid(shadow_s.control):
 						next_slot_map[scalar_key] = shadow_s
 						ordered_controls.append(shadow_s.control)
+
+		if shimmer_active and not parent_shadow.last_statement_id.is_empty():
+			var p_stmt_id: String = parent_shadow.last_statement_id
+			if _pending_refs_by_stmt.has(p_stmt_id) and not _pass_claimed_pending_stmts.has(p_stmt_id):
+				_pass_claimed_pending_stmts[p_stmt_id] = slot_key
+				var pending_list: Array = _pending_refs_by_stmt[p_stmt_id]
+				for ref_item in pending_list:
+					var ref_name: String = str(ref_item)
+					if ref_name.is_empty() or rendered_shimmer_refs.has(ref_name) or rendered_stmt_ids.has(ref_name):
+						continue
+					if not _charge_node("__shimmer__"):
+						break
+					var sh_key: String = "%s|__shimmer__|%s" % [slot_key, ref_name]
+					var existing_sh: ShadowNode = prev_slot_map.get(sh_key, null)
+					if existing_sh != null and not is_instance_valid(existing_sh.control):
+						existing_sh = null
+					var shadow_sh: ShadowNode = _reconcile_shimmer(
+						existing_sh,
+						sh_key,
+						ref_name,
+						container,
+						theme_tokens
+					)
+					if shadow_sh != null and is_instance_valid(shadow_sh.control):
+						next_slot_map[sh_key] = shadow_sh
+						ordered_controls.append(shadow_sh.control)
+						rendered_shimmer_refs[ref_name] = true
+						parent_shadow.subtree_has_shimmers = true
 	_pass_depth -= 1
 
 	# Detach stale children no longer present in this slot
@@ -406,6 +499,9 @@ func _reconcile_element(
 	var theme_mode: String = theme_tokens.mode if theme_tokens != null else "dark"
 	var store_version: int = session.store.version if (session != null and session.store != null) else -1
 	var query_loading: bool = session.is_query_loading() if session != null else false
+	var cur_pending_refs_sig: String = ""
+	if pending_placeholder == "shimmer" and is_streaming and not element.statement_id.is_empty() and _pending_refs_by_stmt.has(element.statement_id):
+		cur_pending_refs_sig = ",".join(PackedStringArray(_pending_refs_by_stmt[element.statement_id]))
 
 	var context_matches: bool = (
 		existing != null
@@ -418,6 +514,10 @@ func _reconcile_element(
 		and existing.last_theme_mode == theme_mode
 		and existing.last_form_name == form_name
 		and existing.last_form_scope == form_scope
+		and existing.last_pending_placeholder == pending_placeholder
+		and existing.last_animate_placeholders == animate_placeholders
+		and existing.last_pending_refs_sig == cur_pending_refs_sig
+		and ((not existing.subtree_has_shimmers) or (existing.last_global_pending_sig == _pass_pending_sig))
 		and ((not existing.subtree_reads_store) or (existing.last_store_version == store_version))
 		and ((not existing.subtree_reads_query_loading) or (existing.last_query_loading == query_loading))
 		and not force_dirty
@@ -485,8 +585,13 @@ func _reconcile_element(
 	shadow.last_form_scope = form_scope
 	shadow.last_store_version = store_version
 	shadow.last_query_loading = query_loading
+	shadow.last_pending_placeholder = pending_placeholder
+	shadow.last_animate_placeholders = animate_placeholders
+	shadow.last_pending_refs_sig = cur_pending_refs_sig
+	shadow.last_global_pending_sig = _pass_pending_sig
 	shadow.subtree_reads_store = false
 	shadow.subtree_reads_query_loading = false
+	shadow.subtree_has_shimmers = false
 
 	if shadow.control.has_method("apply_openui_props"):
 		shadow.control.call("apply_openui_props", element.props, ctx)
@@ -541,6 +646,204 @@ func _reconcile_scalar(
 			label.add_theme_color_override("font_color", theme_tokens.text_primary())
 	shadow.subtree_node_count = 1
 	return shadow
+
+# ─── Streaming Shimmer Placeholders ──────────────────────────────────────────
+
+static func _get_shimmer_shader() -> Shader:
+	if _shimmer_shader != null:
+		return _shimmer_shader
+	if FileAccess.file_exists(_SHIMMER_SHADER_PATH) and ResourceLoader.exists(_SHIMMER_SHADER_PATH):
+		var res: Resource = ResourceLoader.load(_SHIMMER_SHADER_PATH)
+		if res is Shader:
+			_shimmer_shader = res as Shader
+	return _shimmer_shader
+
+func _refresh_pending_refs_map(pr: OpenUITypes.ParseResult) -> void:
+	var unres_list: Array = []
+	var unres_set: Dictionary = {}
+	for raw_name in pr.unresolved:
+		var ident: String = str(raw_name).strip_edges()
+		if ident.is_empty() or unres_set.has(ident):
+			continue
+		unres_set[ident] = true
+		unres_list.append(ident)
+		if unres_list.size() >= MAX_PENDING_SHIMMERS:
+			break
+
+	if unres_list.is_empty():
+		_pending_refs_by_stmt.clear()
+		_pending_refs_cache_code = pr.raw_code
+		_pending_refs_cache_unres = ""
+		_pass_pending_sig = "%s|%d|" % [pending_placeholder, 1 if animate_placeholders else 0]
+		return
+
+	var unres_sig: String = ",".join(PackedStringArray(unres_list))
+	_pass_pending_sig = "%s|%d|%s" % [pending_placeholder, 1 if animate_placeholders else 0, unres_sig]
+	if pr.raw_code == _pending_refs_cache_code and unres_sig == _pending_refs_cache_unres:
+		return
+
+	_pending_refs_cache_code = pr.raw_code
+	_pending_refs_cache_unres = unres_sig
+	_pending_refs_by_stmt.clear()
+
+	if pr.raw_code.strip_edges().is_empty():
+		return
+
+	var closed_info: Dictionary = OpenUIPreprocess.auto_close(pr.raw_code)
+	var closed_code: String = str(closed_info.get("text", pr.raw_code))
+	var tokens: Array = OpenUILexer.tokenize(closed_code)
+	var raw_stmts: Array = OpenUIPreprocess.split(tokens)
+	for raw_item in raw_stmts:
+		var raw: OpenUITypes.RawStatement = raw_item
+		var refs_here: Array = []
+		var seen_here: Dictionary = {}
+		var rtoks: Array = raw.tokens
+		var rlen: int = rtoks.size()
+		for i in range(rlen):
+			var tok: OpenUITokens.Token = rtoks[i]
+			if tok.t != OpenUITokens.IDENT:
+				continue
+			var ident: String = str(tok.v)
+			if not unres_set.has(ident) or seen_here.has(ident):
+				continue
+			if i > 0 and (rtoks[i - 1] as OpenUITokens.Token).t == OpenUITokens.DOT:
+				continue
+			if i + 1 < rlen and (rtoks[i + 1] as OpenUITokens.Token).t == OpenUITokens.COLON:
+				continue
+			seen_here[ident] = true
+			refs_here.append(ident)
+		if not refs_here.is_empty():
+			_pending_refs_by_stmt[raw.id] = refs_here
+
+func _configure_shimmer_panel(panel: Panel, ref_name: String, theme_tokens: OpenUITheme) -> void:
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.custom_minimum_size = Vector2(120, 44)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.set_meta("openui_flex_grow", true)
+	panel.set_meta("openui_placeholder", true)
+	panel.set_meta("openui_placeholder_ref", ref_name)
+
+	var is_dark: bool = theme_tokens.is_dark() if theme_tokens != null else true
+	var base_col: Color = theme_tokens.surface_sunk() if theme_tokens != null else (Color("#18181C") if is_dark else Color("#EFEFF2"))
+	var hi_col: Color = theme_tokens.surface_pressed() if theme_tokens != null else (Color("#2A2A31") if is_dark else Color("#E6E6EC"))
+	var border_col: Color = theme_tokens.border() if theme_tokens != null else Color(1.0, 1.0, 1.0, 0.08)
+
+	var shader: Shader = _get_shimmer_shader() if animate_placeholders else null
+
+	var sb := StyleBoxFlat.new()
+	OpenUITheme.apply_crisp_corners(sb, OpenUITheme.RADIUS_L, 16)
+	# When the shimmer shader is attached, StyleBoxFlat provides the crisp rounded alpha mask
+	# (COLOR.a = 1.0 inside the rounded rect) while the shader paints base_color -> highlight_color.
+	sb.bg_color = Color(1.0, 1.0, 1.0, 1.0) if shader != null else base_col
+	sb.border_color = border_col
+	sb.set_border_width_all(1)
+	panel.add_theme_stylebox_override("panel", sb)
+
+	if shader != null:
+		var mat: ShaderMaterial = panel.material as ShaderMaterial
+		if mat == null or mat.shader != shader:
+			mat = ShaderMaterial.new()
+			mat.shader = shader
+			panel.material = mat
+		var code: String = shader.code
+		if code.contains("base_color"):
+			mat.set_shader_parameter("base_color", base_col)
+		if code.contains("highlight_color"):
+			mat.set_shader_parameter("highlight_color", hi_col)
+		if code.contains("shimmer_color"):
+			mat.set_shader_parameter("shimmer_color", hi_col)
+		if code.contains("speed"):
+			mat.set_shader_parameter("speed", 1.4 if animate_placeholders else 0.0)
+	else:
+		panel.material = null
+
+func _reconcile_shimmer(
+	existing: ShadowNode,
+	key: String,
+	ref_name: String,
+	container: Node,
+	theme_tokens: OpenUITheme
+) -> ShadowNode:
+	var shadow: ShadowNode = existing
+	var created_new: bool = false
+	if shadow == null or not is_instance_valid(shadow.control) or not (shadow.control is Panel):
+		shadow = ShadowNode.new()
+		shadow.key = key
+		shadow.type_name = "__shimmer__"
+		var panel := Panel.new()
+		panel.name = "OpenUIShimmer_%s" % (ref_name if not ref_name.is_empty() else "pending")
+		shadow.control = panel
+		created_new = true
+		if container != null and is_instance_valid(container):
+			container.add_child(panel)
+
+	var shimmer_panel: Panel = shadow.control as Panel
+	if shimmer_panel != null:
+		_configure_shimmer_panel(shimmer_panel, ref_name, theme_tokens)
+		if created_new and animate_placeholders and shimmer_panel.is_inside_tree() and DisplayServer.get_name().to_lower() != "headless":
+			shimmer_panel.modulate.a = 0.0
+			var tw := shimmer_panel.create_tween()
+			tw.tween_property(shimmer_panel, "modulate:a", 1.0, 0.14)
+		else:
+			shimmer_panel.modulate.a = 1.0
+	shadow.last_pending_placeholder = pending_placeholder
+	shadow.last_animate_placeholders = animate_placeholders
+	shadow.subtree_has_shimmers = true
+	shadow.subtree_node_count = 1
+	return shadow
+
+func _ensure_root_shimmer(container: Node, theme_tokens: OpenUITheme) -> Control:
+	var created_new: bool = false
+	if _root_shimmer_control == null or not is_instance_valid(_root_shimmer_control) or not (_root_shimmer_control is Panel):
+		var panel := Panel.new()
+		panel.name = "OpenUIShimmer_root"
+		_root_shimmer_control = panel
+		created_new = true
+	var shimmer_panel: Panel = _root_shimmer_control as Panel
+	if shimmer_panel.get_parent() != container:
+		if shimmer_panel.get_parent() != null:
+			shimmer_panel.get_parent().remove_child(shimmer_panel)
+		container.add_child(shimmer_panel)
+	if shimmer_panel.get_index() != 0:
+		container.move_child(shimmer_panel, 0)
+	_configure_shimmer_panel(shimmer_panel, "root", theme_tokens)
+	if created_new and animate_placeholders and shimmer_panel.is_inside_tree() and DisplayServer.get_name().to_lower() != "headless":
+		shimmer_panel.modulate.a = 0.0
+		var tw := shimmer_panel.create_tween()
+		tw.tween_property(shimmer_panel, "modulate:a", 1.0, 0.14)
+	else:
+		shimmer_panel.modulate.a = 1.0
+	return shimmer_panel
+
+func _detach_root_shimmer(immediate: bool) -> void:
+	if _root_shimmer_control == null:
+		return
+	if is_instance_valid(_root_shimmer_control):
+		var parent: Node = _root_shimmer_control.get_parent()
+		if parent != null:
+			parent.remove_child(_root_shimmer_control)
+		if immediate:
+			if not _root_shimmer_control.is_queued_for_deletion():
+				_root_shimmer_control.free()
+		else:
+			_root_shimmer_control.queue_free()
+	_root_shimmer_control = null
+
+func count_placeholders() -> int:
+	var total: int = 1 if (_root_shimmer_control != null and is_instance_valid(_root_shimmer_control)) else 0
+	if _root_shadow != null:
+		total += _count_placeholders_recursive(_root_shadow)
+	return total
+
+func _count_placeholders_recursive(shadow: ShadowNode) -> int:
+	if shadow == null:
+		return 0
+	var count: int = 1 if (shadow.type_name == "__shimmer__" and is_instance_valid(shadow.control)) else 0
+	for sk in shadow.slot_order:
+		var slot_map: Dictionary = shadow.child_slots.get(sk, {})
+		for child_shadow in slot_map.values():
+			count += _count_placeholders_recursive(child_shadow as ShadowNode)
+	return count
 
 func _instantiate_control(type_name: String, session: Variant) -> Control:
 	if session != null and session.library != null:
@@ -707,13 +1010,20 @@ func _detach_shadow_node(shadow: ShadowNode, immediate: bool) -> void:
 	shadow.subtree_limit_errors.clear()
 
 func clear() -> void:
+	_detach_root_shimmer(false)
 	if _root_shadow != null:
 		_detach_shadow_node(_root_shadow, false)
 		_root_shadow = null
 
 func dispose(immediate: bool = false) -> void:
+	_detach_root_shimmer(immediate)
 	if _root_shadow != null:
 		_detach_shadow_node(_root_shadow, immediate)
 		_root_shadow = null
 	_pass_limit_errors.clear()
 	_active_touched_slots_stack.clear()
+	_pending_refs_by_stmt.clear()
+	_pending_refs_cache_code = ""
+	_pending_refs_cache_unres = ""
+	_pass_pending_sig = ""
+	_pass_claimed_pending_stmts.clear()

@@ -8,6 +8,9 @@ const _STD_LIB_SCRIPT: Script = preload("res://addons/openui/components/standard
 
 const _EXPORT_MENU_ITEM := "Export OpenUI Library Spec..."
 const _EXPORT_PATH := "res://openui-spec.json"
+const _PREVIEW_DOCK_SCENE_PATH := "res://addons/openui/editor/openui_preview_dock.tscn"
+
+var _preview_dock: Control = null
 
 
 static func load_icon() -> Texture2D:
@@ -49,8 +52,23 @@ func _enter_tree() -> void:
 	add_custom_type("OpenUISSEClient", "Node", _SSE_SCRIPT, icon)
 	add_tool_menu_item(_EXPORT_MENU_ITEM, _on_export_spec)
 
+	if Engine.is_editor_hint() and ResourceLoader.exists(_PREVIEW_DOCK_SCENE_PATH):
+		var dock_scene := ResourceLoader.load(_PREVIEW_DOCK_SCENE_PATH) as PackedScene
+		if dock_scene != null:
+			var inst := dock_scene.instantiate()
+			if inst is Control:
+				_preview_dock = inst as Control
+				add_control_to_bottom_panel(_preview_dock, "OpenUI Preview")
+			elif inst != null:
+				inst.queue_free()
+
 
 func _exit_tree() -> void:
+	if _preview_dock != null:
+		if is_instance_valid(_preview_dock):
+			remove_control_from_bottom_panel(_preview_dock)
+			_preview_dock.queue_free()
+		_preview_dock = null
 	remove_tool_menu_item(_EXPORT_MENU_ITEM)
 	remove_custom_type("OpenUISSEClient")
 	remove_custom_type("OpenUIView")

@@ -93,8 +93,8 @@ func _run() -> void:
 	var lib: OpenUILibrary = OpenUIStandardLibrary.create()
 	_check("OpenUIStandardLibrary.create() succeeds", lib != null)
 	_check(
-		"Standard library exposes 59 components with root='Stack'",
-		lib != null and lib.root == "Stack" and lib.get_component_names().size() == 59,
+		"Standard library exposes 88 components with root='Stack'",
+		lib != null and lib.root == "Stack" and lib.get_component_names().size() == 88,
 		"root=%s count=%d" % [lib.root if lib != null else "", lib.get_component_names().size() if lib != null else 0]
 	)
 
@@ -186,17 +186,23 @@ func _run() -> void:
 	var export_ok: bool = bool(plugin_script.call("export_spec_to", "res://openui-spec.json")) if plugin_script != null else false
 	_check("plugin.gd export_spec_to() writes res://openui-spec.json", export_ok and FileAccess.file_exists("res://openui-spec.json"))
 
-	# 7. Verify JSON Schema 2020-12 spec export works standalone
+	# 7. Verify JSON Schema 2020-12 spec export & pure-GDScript prompt generation work standalone
 	var spec_json: String = FileAccess.get_file_as_string("res://openui-spec.json") if export_ok else lib.to_spec_json()
 	var parsed_spec: Variant = JSON.parse_string(spec_json)
 	var spec_ok: bool = (
 		parsed_spec is Dictionary
 		and str((parsed_spec as Dictionary).get("root", "")) == "Stack"
-		and ((parsed_spec as Dictionary).get("components", {}) as Dictionary).size() == 59
-		and (((parsed_spec as Dictionary).get("schema", {}) as Dictionary).get("$defs", {}) as Dictionary).size() >= 59
-		and ((parsed_spec as Dictionary).get("componentGroups", []) as Array).size() == 6
+		and ((parsed_spec as Dictionary).get("components", {}) as Dictionary).size() == 88
+		and (((parsed_spec as Dictionary).get("schema", {}) as Dictionary).get("$defs", {}) as Dictionary).size() >= 88
+		and ((parsed_spec as Dictionary).get("componentGroups", []) as Array).size() == 7
 	)
-	_check("library.to_spec_json() exports valid 59-component LibrarySpec (%d bytes)" % spec_json.length(), spec_ok)
+	_check("library.to_spec_json() exports valid 88-component LibrarySpec (%d bytes)" % spec_json.length(), spec_ok)
+
+	var prompt_str: String = OpenUIPrompt.generate(lib)
+	_check("OpenUIPrompt.generate(lib) produces standalone system prompt (%d chars)" % prompt_str.length(), prompt_str.length() > 3000 and prompt_str.contains("RadarChart") and prompt_str.contains("EditableTable"))
+
+	var dock_scene: PackedScene = load("res://addons/openui/editor/openui_preview_dock.tscn")
+	_check("Editor Live Preview Dock scene loads cleanly on cold install", dock_scene != null)
 
 	# 8. Clean teardown
 	view.get_parent().remove_child(view)
