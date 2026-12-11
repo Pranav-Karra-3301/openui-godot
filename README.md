@@ -13,6 +13,8 @@
 
 Stream declarative [OpenUI Lang](https://openui.com) directly from an LLM into native Godot 4 `Control` trees, custom `_draw()` charts, reactive `$state` bindings, validated forms, async `Query()` / `Mutation()` host tools, and your own `.tscn` scenes — updated **in place** while preserving keyboard focus, caret position, and scroll offset across chunks.
 
+> **Watch the 60-second demo:** [docs/media/demo.mp4](https://github.com/Pranav-Karra-3301/openui-godot/blob/main/docs/media/demo.mp4) ([direct raw playback](https://github.com/Pranav-Karra-3301/openui-godot/raw/main/docs/media/demo.mp4))
+
 <p align="center">
   <img src="docs/media/game_01_bridge_dark.png" alt="ORBITAL // ZERO — Bridge Telemetry & Live 2D Starship" width="49%" />
   <img src="docs/media/game_02_missions_drones.png" alt="ORBITAL // ZERO — Live Host Tools, Custom .tscn Module & Mining Drones" width="49%" />
