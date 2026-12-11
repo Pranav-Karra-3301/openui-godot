@@ -1,0 +1,9 @@
+.godot/
+*.import
+*.tmp
+*.log
+.DS_Store
+examples/server/node_modules/
+examples/server/.env
+examples/server/.env.local
+tests/screenshots/

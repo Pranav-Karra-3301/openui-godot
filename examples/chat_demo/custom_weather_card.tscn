@@ -1,0 +1,137 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://examples/chat_demo/custom_weather_card.gd" id="1_weather_script"]
+
+[node name="WeatherCard" type="PanelContainer"]
+size_flags_horizontal = 3
+script = ExtResource("1_weather_script")
+
+[node name="VBox" type="VBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="TopRow" type="HBoxContainer" parent="VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="IconBadge" type="PanelContainer" parent="VBox/TopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(46, 46)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="ConditionGlyph" type="Label" parent="VBox/TopRow/IconBadge"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+text = "⛅"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LocationCol" type="VBoxContainer" parent="VBox/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 2
+
+[node name="CityLabel" type="Label" parent="VBox/TopRow/LocationCol"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "San Francisco"
+
+[node name="SubtitleLabel" type="Label" parent="VBox/TopRow/LocationCol"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Partly Cloudy"
+
+[node name="RightControls" type="HBoxContainer" parent="VBox/TopRow"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 8
+
+[node name="ScenePill" type="PanelContainer" parent="VBox/TopRow/RightControls"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="ScenePillLabel" type="Label" parent="VBox/TopRow/RightControls/ScenePill"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Custom .tscn"
+
+[node name="RefreshButton" type="Button" parent="VBox/TopRow/RightControls"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+text = "↻ Refresh"
+
+[node name="TempRow" type="HBoxContainer" parent="VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="TempLabel" type="Label" parent="VBox/TempRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "19°C"
+
+[node name="FeelsLikeLabel" type="Label" parent="VBox/TempRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+text = "Feels like 18°C · Clear evening ahead"
+autowrap_mode = 3
+
+[node name="Divider" type="ColorRect" parent="VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PillsRow" type="HFlowContainer" parent="VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+
+[node name="HumidityPill" type="PanelContainer" parent="VBox/PillsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="HumidityLabel" type="Label" parent="VBox/PillsRow/HumidityPill"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Humidity  62%"
+
+[node name="WindPill" type="PanelContainer" parent="VBox/PillsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="WindLabel" type="Label" parent="VBox/PillsRow/WindPill"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Wind  14 km/h"
+
+[node name="UvPill" type="PanelContainer" parent="VBox/PillsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="UvLabel" type="Label" parent="VBox/PillsRow/UvPill"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "UV  5 Moderate"
+
+[node name="StatusPill" type="PanelContainer" parent="VBox/PillsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="StatusLabel" type="Label" parent="VBox/PillsRow/StatusPill"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Live Godot Tool"

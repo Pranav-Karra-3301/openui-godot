@@ -1,0 +1,17 @@
+{
+  "name": "openui-godot-example-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-bloat SSE backend for openui-godot supporting OpenUI Gateway (with Autofix), direct OpenAI-compatible providers, and offline mock streaming.",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs"
+  },
+  "dependencies": {
+    "@openuidev/lang-core": "^1.3.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
